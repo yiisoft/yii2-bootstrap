@@ -1,12 +1,17 @@
 Yii Framework 2 bootstrap extension Change Log
 ==============================================
 
-3.0.0 under development
+2.2.0 under development
 ------------------------
 
+
+
+2.1.0 December 15, 2026
+------------------------
+
+- Bug #286: Fix `@var` annotation for `Modal::$toggleButton` (mspirkov)
 - Enh #281: Applying Yii2 coding standards (@s1lver)
 - Enh #281: Raise min version to PHP 7.4 (@s1lver)
-- Bug #286: Fix `@var` annotation for `Modal::$toggleButton` (mspirkov)
 
 
 2.0.11 August 09, 2021
