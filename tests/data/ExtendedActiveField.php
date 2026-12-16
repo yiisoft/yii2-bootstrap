@@ -21,7 +21,8 @@ use yii\bootstrap\ActiveField;
  */
 class ExtendedActiveField extends ActiveField
 {
-    public $horizontalCssClasses = [
+    /** @var array<string, string> */
+    public array $horizontalCssClasses = [
         'offset' => 'col-md-offset-4',
         'label' => 'col-md-4',
         'wrapper' => 'col-md-6',

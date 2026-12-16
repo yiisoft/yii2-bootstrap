@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\web\AssetBundle;
@@ -23,6 +25,6 @@ class BootstrapThemeAsset extends AssetBundle
         'css/bootstrap-theme.css',
     ];
     public $depends = [
-        'yii\bootstrap\BootstrapAsset',
+        BootstrapAsset::class,
     ];
 }

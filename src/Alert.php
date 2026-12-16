@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\helpers\ArrayHelper;
@@ -50,11 +52,11 @@ class Alert extends Widget
      * the [[begin()]] and [[end()]] calls of the Alert widget will also be treated
      * as the body content, and will be rendered before this.
      */
-    public $body;
+    public string $body = '';
     /**
-     * @var array|false the options for rendering the close button tag.
-     * The close button is displayed in the header of the modal window. Clicking
-     * on the button will hide the modal window. If this is false, no close button will be rendered.
+     * @var array<string, mixed>|false the options for rendering the close button tag.
+     * The close button is rendered before the alert content. Clicking it dismisses the alert.
+     * An empty array uses the default button options. If this property is false, no close button is rendered.
      *
      * The following special options are supported:
      *
@@ -65,13 +67,14 @@ class Alert extends Widget
      * Please refer to the [Alert documentation](https://getbootstrap.com/components/#alerts)
      * for the supported HTML attributes.
      */
-    public $closeButton = [];
+    public array|false $closeButton = [];
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
 
@@ -84,7 +87,8 @@ class Alert extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): void
     {
         echo "\n" . $this->renderBodyEnd();
         echo "\n" . Html::endTag('div');
@@ -94,9 +98,9 @@ class Alert extends Widget
 
     /**
      * Renders the close button if any before rendering the content.
-     * @return string the rendering result
+     * @return null|string the rendering result
      */
-    protected function renderBodyBegin()
+    protected function renderBodyBegin(): ?string
     {
         return $this->renderCloseButton();
     }
@@ -105,16 +109,16 @@ class Alert extends Widget
      * Renders the alert body (if any).
      * @return string the rendering result
      */
-    protected function renderBodyEnd()
+    protected function renderBodyEnd(): string
     {
         return $this->body . "\n";
     }
 
     /**
      * Renders the close button.
-     * @return string the rendering result
+     * @return null|string the rendering result
      */
-    protected function renderCloseButton()
+    protected function renderCloseButton(): ?string
     {
         if (($closeButton = $this->closeButton) !== false) {
             $tag = ArrayHelper::remove($closeButton, 'tag', 'button');
@@ -124,16 +128,16 @@ class Alert extends Widget
             }
 
             return Html::tag($tag, $label, $closeButton);
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     /**
      * Initializes the widget options.
      * This method sets the default values for various options.
      */
-    protected function initOptions()
+    protected function initOptions(): void
     {
         Html::addCssClass($this->options, ['alert', 'fade', 'in']);
 

@@ -12,10 +12,11 @@ namespace yiiunit\extensions\bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
 use yii\base\Action;
-use yii\base\Module;
 use yii\base\InvalidConfigException;
 use yii\bootstrap\Nav;
 use yii\web\Controller;
+use yii\web\Request;
+use yii\web\UrlManager;
 
 #[Group('bootstrap')]
 final class NavTest extends TestCase
@@ -26,13 +27,13 @@ final class NavTest extends TestCase
         $this->mockWebApplication([
             'components' => [
                 'request' => [
-                    'class' => 'yii\web\Request',
+                    'class' => Request::class,
                     'scriptUrl' => '/base/index.php',
                     'hostInfo' => 'http://example.com/',
                     'url' => '/base/index.php&r=site%2Fcurrent&id=42'
                 ],
                 'urlManager' => [
-                    'class' => 'yii\web\UrlManager',
+                    'class' => UrlManager::class,
                     'baseUrl' => '/base',
                     'scriptUrl' => '/base/index.php',
                     'hostInfo' => 'http://example.com/',
@@ -310,28 +311,19 @@ EXPECTED;
         self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
-    /**
-    * Mocks controller action with parameters
-    *
-    * @param string $controllerId
-    * @param string $actionID
-    * @param string $moduleID
-    * @param array  $params
-    */
-    protected function mockAction($controllerId, $actionID, $moduleID = null, $params = []): void
+    private function mockAction(string $controllerId, string $actionID): void
     {
-        \Yii::$app->controller = $controller = new Controller($controllerId, \Yii::$app);
-        $controller->actionParams = $params;
+        $app = \Yii::$app;
+        self::assertNotNull($app);
+        $app->controller = $controller = new Controller($controllerId, $app);
         $controller->action = new Action($actionID, $controller);
-
-        if ($moduleID !== null) {
-            $controller->module = new Module($moduleID);
-        }
     }
 
-    protected function removeMockedAction(): void
+    private function removeMockedAction(): void
     {
-        \Yii::$app->controller = null;
+        $app = \Yii::$app;
+        self::assertNotNull($app);
+        $app->controller = null;
     }
 
     public function testMissingLabel(): void
@@ -345,14 +337,15 @@ EXPECTED;
     {
         $html = Nav::widget([
             'route' => 'site/index',
-            'params' => ['page' => '2'],
+            'params' => ['page' => '2', 'sort' => 'name'],
             'items' => [
                 '<li>Heading</li>',
                 ['label' => 'Other', 'url' => ['/site/other']],
+                ['label' => 'Padded', 'url' => ['/site/index', 'page' => '02']],
                 ['label' => 'Menu', 'items' => [
                     ['label' => 'Hidden', 'visible' => false],
-                    ['label' => 'First', 'url' => ['/site/index', 'page' => 1]],
-                    ['label' => 'Second', 'url' => ['/site/index', 'page' => 2]],
+                    ['label' => 'First', 'url' => ['/site/index', 'sort' => null, 'page' => 1]],
+                    ['label' => 'Second', 'url' => ['/site/index', 'sort' => null, 'page' => 2]],
                 ]],
             ],
         ]);
@@ -360,5 +353,27 @@ EXPECTED;
         $this->assertStringNotContainsString('Hidden', $html);
         $this->assertSame(1, substr_count($html, 'class="active"'));
         $this->assertMatchesRegularExpression('~<li class="active"><a [^>]+>Second</a>~', $html);
+    }
+
+    public function testNestedQueryParameters(): void
+    {
+        $html = Nav::widget([
+            'route' => 'site/index',
+            'params' => ['filter' => ['page' => '2', 'hidden' => '0']],
+            'items' => [
+                ['label' => 'Match', 'url' => ['/site/index', 'filter' => ['hidden' => false, 'page' => 2]]],
+                ['label' => 'Other', 'url' => ['/site/index', 'filter' => ['hidden' => false, 'page' => '02']]],
+            ],
+        ]);
+
+        self::assertSame(1, substr_count($html, 'class="active"'));
+        self::assertMatchesRegularExpression('~<li class="active"><a [^>]+>Match</a>~', $html);
+    }
+
+    public function testDropdownWithRawHtml(): void
+    {
+        $divider = '<li class="divider"></li>';
+        $html = Nav::widget(['items' => [['label' => 'Menu', 'items' => [$divider]]]]);
+        self::assertStringContainsString($divider, $html);
     }
 }

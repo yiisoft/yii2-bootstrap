@@ -45,4 +45,9 @@ final class ProgressTest extends TestCase
         $this->expectExceptionMessage("The 'percent' option is required.");
         Progress::widget(['bars' => [[]]]);
     }
+
+    public function testDefaultBarWithoutLabel(): void
+    {
+        self::assertStringContainsString('style="width:0%"><span class="sr-only">0% Complete</span>', Progress::widget());
+    }
 }

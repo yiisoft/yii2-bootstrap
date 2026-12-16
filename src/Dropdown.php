@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -36,7 +38,7 @@ use yii\helpers\ArrayHelper;
 class Dropdown extends Widget
 {
     /**
-     * @var array list of menu items in the dropdown. Each array element can be either an HTML string,
+     * @var array<array-key, string|array<string, mixed>> list of menu items in the dropdown. Each array element can be either an HTML string,
      * or an array representing a single menu with the following structure:
      *
      * - label: string, required, the label of the item link.
@@ -53,24 +55,25 @@ class Dropdown extends Widget
      *
      * To insert divider use `<li role="presentation" class="divider"></li>`.
      */
-    public $items = [];
+    public array $items = [];
     /**
      * @var bool whether the labels for header items should be HTML-encoded.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
     /**
-     * @var array|null the HTML attributes for sub-menu container tags.
+     * @var array<string, mixed>|null the HTML attributes for sub-menu container tags.
      * If not set - [[options]] value will be used for it.
      * @since 2.0.5
      */
-    public $submenuOptions;
+    public ?array $submenuOptions = null;
 
 
     /**
      * Initializes the widget.
      * If you override this method, make sure you call the parent implementation first.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         if ($this->submenuOptions === null) {
             // copying of [[options]] kept for BC
@@ -85,7 +88,8 @@ class Dropdown extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         BootstrapPluginAsset::register($this->getView());
         $this->registerClientEvents();
@@ -94,12 +98,12 @@ class Dropdown extends Widget
 
     /**
      * Renders menu items.
-     * @param array $items the menu items to be rendered
-     * @param array $options the container HTML attributes
+     * @param array<array-key, string|array<string, mixed>> $items the menu items to be rendered
+     * @param array<string, mixed> $options the container HTML attributes
      * @return string the rendering result.
      * @throws InvalidConfigException if the label option is not specified in one of the items.
      */
-    protected function renderItems($items, $options = [])
+    protected function renderItems(array $items, array $options = []): string
     {
         $lines = [];
         foreach ($items as $item) {
@@ -113,12 +117,12 @@ class Dropdown extends Widget
             if (!array_key_exists('label', $item)) {
                 throw new InvalidConfigException("The 'label' option is required.");
             }
-            $encodeLabel = isset($item['encode']) ? $item['encode'] : $this->encodeLabels;
+            $encodeLabel = $item['encode'] ?? $this->encodeLabels;
             $label = $encodeLabel ? Html::encode($item['label']) : $item['label'];
             $itemOptions = ArrayHelper::getValue($item, 'options', []);
             $linkOptions = ArrayHelper::getValue($item, 'linkOptions', []);
             $linkOptions['tabindex'] = '-1';
-            $url = array_key_exists('url', $item) ? $item['url'] : null;
+            $url = $item['url'] ?? null;
             if (empty($item['items'])) {
                 if ($url === null) {
                     $content = $label;
@@ -131,7 +135,7 @@ class Dropdown extends Widget
                 if (isset($item['submenuOptions'])) {
                     $submenuOptions = array_merge($submenuOptions, $item['submenuOptions']);
                 }
-                $content = Html::a($label, $url === null ? '#' : $url, $linkOptions)
+                $content = Html::a($label, $url ?? '#', $linkOptions)
                     . $this->renderItems($item['items'], $submenuOptions);
                 Html::addCssClass($itemOptions, ['widget' => 'dropdown-submenu']);
             }

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\extensions\bootstrap\data;
 
 use yii\base\Model;
+use yii\captcha\CaptchaValidator;
 
 /**
  * Class Singer
@@ -19,16 +20,16 @@ use yii\base\Model;
  */
 class Singer extends Model
 {
-    public $firstName;
-    public $lastName;
-    public $test;
+    public ?string $firstName = null;
+    public ?string $lastName = null;
+    public ?string $test = null;
 
-    public function rules()
+    public function rules(): array
     {
         return [
             [['lastName'], 'default', 'value' => 'Lennon'],
             [['lastName'], 'required'],
-            [['underscore_style'], 'yii\captcha\CaptchaValidator'],
+            [['underscore_style'], CaptchaValidator::class],
             [['test'], 'required', 'when' => function ($model) {
                 return $model->firstName === 'cebe';
             }],

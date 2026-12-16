@@ -12,6 +12,7 @@ namespace yiiunit\extensions\bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\Modal;
+use yii\web\View;
 
 #[Group('bootstrap')]
 final class ModalTest extends TestCase
@@ -56,5 +57,14 @@ EXPECTED;
         $this->assertStringContainsString('data-toggle="modal" data-target="#details">Open</button>', $html);
         $this->assertStringNotContainsString('modal-header', $html);
         $this->assertStringContainsString("<div class=\"modal-footer\">\nActions\n</div>", $html);
+    }
+
+    public function testClientOptions(): void
+    {
+        $view = new View();
+        Modal::widget(['id' => 'default-modal', 'view' => $view]);
+        Modal::widget(['id' => 'disabled-modal', 'view' => $view, 'clientOptions' => false]);
+
+        self::assertSame(['jQuery(\'#default-modal\').modal({"show":false});'], array_values($view->js[View::POS_READY]));
     }
 }

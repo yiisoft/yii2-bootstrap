@@ -6,9 +6,10 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
-use Yii;
 use yii\base\InvalidConfigException;
 
 /**
@@ -69,9 +70,9 @@ class ActiveForm extends \yii\widgets\ActiveForm
      * @var string the default field class name when calling [[field()]] to create a new field.
      * @see fieldConfig
      */
-    public $fieldClass = 'yii\bootstrap\ActiveField';
+    public $fieldClass = ActiveField::class;
     /**
-     * @var array HTML attributes for the form tag. Default is `[]`.
+     * @var array<string, mixed> HTML attributes for the form tag. Default is `[]`.
      */
     public $options = [];
     /**
@@ -81,13 +82,14 @@ class ActiveForm extends \yii\widgets\ActiveForm
      * override these defaults through [[fieldConfig]].
      * @see \yii\bootstrap\ActiveField for details on Bootstrap 3 field configuration
      */
-    public $layout = 'default';
+    public string $layout = 'default';
 
 
     /**
      * {@inheritdoc}
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         if (!in_array($this->layout, ['default', 'horizontal', 'inline'])) {
             throw new InvalidConfigException('Invalid layout type: ' . $this->layout);
@@ -101,10 +103,14 @@ class ActiveForm extends \yii\widgets\ActiveForm
 
     /**
      * {@inheritdoc}
-     * @return ActiveField the created ActiveField object
+     * @param array<string, mixed> $options
+     * @return ActiveField the created Bootstrap field, unless a different field class is configured.
      */
-    public function field($model, $attribute, $options = [])
+    #[\Override]
+    public function field($model, $attribute, $options = []): \yii\widgets\ActiveField
     {
-        return parent::field($model, $attribute, $options);
+        /** @var ActiveField $field */
+        $field = parent::field($model, $attribute, $options);
+        return $field;
     }
 }

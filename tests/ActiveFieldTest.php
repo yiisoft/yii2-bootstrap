@@ -170,6 +170,13 @@ EXPECTED;
         $this->assertStringNotContainsString('help-block-error', $html);
     }
 
+    public function testCustomFieldClass(): void
+    {
+        $this->helperForm->fieldClass = \yii\widgets\ActiveField::class;
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        self::assertSame(\yii\widgets\ActiveField::class, $field::class);
+    }
+
     public function testStaticControlWithoutLabel(): void
     {
         $this->helperForm->layout = 'horizontal';
@@ -245,5 +252,12 @@ EXPECTED;
         $html = $field->inline()->radioList(['One'], ['template' => '<section>{input}</section>'])->render();
         $this->assertStringContainsString('<section><input', $html);
         $this->assertStringContainsString('type="radio"', $html);
+    }
+
+    public function testStaticControlWithNonStringValues(): void
+    {
+        self::assertStringContainsString('<p class="form-control-static"></p>', $this->activeField->staticControl()->render());
+        $this->helperModel->setAttributes([self::ATTRIBUTE_NAME => 42], false);
+        self::assertStringContainsString('<p class="form-control-static">42</p>', $this->activeField->staticControl()->render());
     }
 }

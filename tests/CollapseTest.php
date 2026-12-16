@@ -188,7 +188,7 @@ HTML
     #[DataProvider('invalidItemsProvider')]
     public function testMissingLabel(array $items): void
     {
-        $this->expectException(\yii\base\InvalidConfigException::class);
+        $this->expectException(InvalidConfigException::class);
         Collapse::widget([
             'items' => $items,
         ]);

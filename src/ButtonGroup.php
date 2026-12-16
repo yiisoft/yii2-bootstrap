@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\helpers\ArrayHelper;
@@ -45,25 +47,26 @@ use yii\helpers\ArrayHelper;
 class ButtonGroup extends Widget
 {
     /**
-     * @var array list of buttons. Each array element represents a single button
+     * @var array<array-key, string|array<string, mixed>> list of buttons. Each array element represents a single button
      * which can be specified as a string or an array of the following structure:
      *
      * - label: string, required, the button label.
      * - options: array, optional, the HTML attributes of the button.
      * - visible: bool, optional, whether this button is visible. Defaults to true.
      */
-    public $buttons = [];
+    public array $buttons = [];
     /**
      * @var bool whether to HTML-encode the button labels.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
 
 
     /**
      * Initializes the widget.
      * If you override this method, make sure you call the parent implementation first.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         Html::addCssClass($this->options, ['widget' => 'btn-group']);
@@ -72,7 +75,8 @@ class ButtonGroup extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         BootstrapAsset::register($this->getView());
         return Html::tag('div', $this->renderButtons(), $this->options);
@@ -82,7 +86,7 @@ class ButtonGroup extends Widget
      * Generates the buttons that compound the group as specified on [[buttons]].
      * @return string the rendering result.
      */
-    protected function renderButtons()
+    protected function renderButtons(): string
     {
         $buttons = [];
         foreach ($this->buttons as $button) {
