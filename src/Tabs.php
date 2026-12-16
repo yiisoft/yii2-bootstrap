@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -62,7 +64,7 @@ use yii\helpers\ArrayHelper;
 class Tabs extends Widget
 {
     /**
-     * @var array list of tabs in the tabs widget. Each array element represents a single
+     * @var array<array-key, array<string, mixed>> list of tabs in the tabs widget. Each array element represents a single
      * tab with the following structure:
      *
      * - label: string, required, the tab header label.
@@ -83,65 +85,66 @@ class Tabs extends Widget
      *     * content: string, required if `items` is not set. The content (HTML) of the tab pane.
      *     * contentOptions: optional, array, the HTML attributes of the tab content container.
      */
-    public $items = [];
+    public array $items = [];
     /**
-     * @var array list of HTML attributes for the item container tags. This will be overwritten
+     * @var array<string, mixed> list of HTML attributes for the item container tags. This will be overwritten
      * by the "options" set in individual [[items]]. The following special options are recognized:
      *
      * - tag: string, defaults to "div", the tag name of the item container tags.
      *
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      */
-    public $itemOptions = [];
+    public array $itemOptions = [];
     /**
-     * @var array list of HTML attributes for the header container tags. This will be overwritten
+     * @var array<string, mixed> list of HTML attributes for the header container tags. This will be overwritten
      * by the "headerOptions" set in individual [[items]].
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      */
-    public $headerOptions = [];
+    public array $headerOptions = [];
     /**
-     * @var array list of HTML attributes for the tab header link tags. This will be overwritten
+     * @var array<string, mixed> list of HTML attributes for the tab header link tags. This will be overwritten
      * by the "linkOptions" set in individual [[items]].
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      */
-    public $linkOptions = [];
+    public array $linkOptions = [];
     /**
      * @var bool whether the labels for header items should be HTML-encoded.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
     /**
      * @var string specifies the Bootstrap tab styling.
      */
-    public $navType = 'nav-tabs';
+    public string $navType = 'nav-tabs';
     /**
      * @var bool whether to render the `tab-content` container and its content. You may set this property
      * to be false so that you can manually render `tab-content` yourself in case your tab contents are complex.
      * @since 2.0.1
      */
-    public $renderTabContent = true;
+    public bool $renderTabContent = true;
     /**
-     * @var array list of HTML attributes for the `tab-content` container. This will always contain the CSS class `tab-content`.
+     * @var array<string, mixed> list of HTML attributes for the `tab-content` container. This will always contain the CSS class `tab-content`.
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      * @since 2.0.7
      */
-    public $tabContentOptions = [];
+    public array $tabContentOptions = [];
     /**
-     * @var string name of a class to use for rendering dropdowns withing this widget. Defaults to [[Dropdown]].
+     * @var class-string<Widget> name of a class to use for rendering dropdowns within this widget. Defaults to [[Dropdown]].
      * @since 2.0.7
      */
-    public $dropdownClass = 'yii\bootstrap\Dropdown';
+    public string $dropdownClass = Dropdown::class;
     /**
      * @var string template for layout for the headers and the panes. Can be helpful, for example, if a left
      * vertical tabs are required. Defaults to `{headers}{panes}`
      * @since 2.0.11
      */
-    public $template = '{headers}{panes}';
+    public string $template = '{headers}{panes}';
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         Html::addCssClass($this->options, ['widget' => 'nav', $this->navType]);
@@ -151,7 +154,8 @@ class Tabs extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         $this->registerPlugin('tab');
         return $this->renderItems();
@@ -160,9 +164,9 @@ class Tabs extends Widget
     /**
      * Renders tab items as specified on [[items]].
      * @return string the rendering result.
-     * @throws InvalidConfigException.
+     * @throws InvalidConfigException
      */
-    protected function renderItems()
+    protected function renderItems(): string
     {
         $headers = [];
         $panes = [];
@@ -178,7 +182,7 @@ class Tabs extends Widget
             if (!array_key_exists('label', $item)) {
                 throw new InvalidConfigException("The 'label' option is required.");
             }
-            $encodeLabel = isset($item['encode']) ? $item['encode'] : $this->encodeLabels;
+            $encodeLabel = $item['encode'] ?? $this->encodeLabels;
             $label = $encodeLabel ? Html::encode($item['label']) : $item['label'];
             $headerOptions = array_merge($this->headerOptions, ArrayHelper::getValue($item, 'headerOptions', []));
             $linkOptions = array_merge($this->linkOptions, ArrayHelper::getValue($item, 'linkOptions', []));
@@ -195,7 +199,6 @@ class Tabs extends Widget
                 if (!isset($linkOptions['data-toggle'])) {
                     $linkOptions['data-toggle'] = 'dropdown';
                 }
-                /** @var Widget $dropdownClass */
                 $dropdownClass = $this->dropdownClass;
                 $header = Html::a($label, '#', $linkOptions) . "\n"
                     . $dropdownClass::widget(['items' => $item['items'], 'clientOptions' => false, 'view' => $this->getView()]);
@@ -220,7 +223,7 @@ class Tabs extends Widget
 
                 if ($this->renderTabContent) {
                     $tag = ArrayHelper::remove($options, 'tag', 'div');
-                    $panes[] = Html::tag($tag, isset($item['content']) ? $item['content'] : '', $options);
+                    $panes[] = Html::tag($tag, $item['content'] ?? '', $options);
                 }
             }
 
@@ -239,7 +242,7 @@ class Tabs extends Widget
     /**
      * @return bool if there's active tab defined
      */
-    protected function hasActiveTab()
+    protected function hasActiveTab(): bool
     {
         foreach ($this->items as $item) {
             if (isset($item['active']) && $item['active'] === true) {
@@ -257,7 +260,7 @@ class Tabs extends Widget
      * not explicitly set to inactive (`'active' => false`).
      * @since 2.0.7
      */
-    protected function activateFirstVisibleTab()
+    protected function activateFirstVisibleTab(): void
     {
         foreach ($this->items as $i => $item) {
             $active = ArrayHelper::getValue($item, 'active', null);
@@ -272,13 +275,13 @@ class Tabs extends Widget
     /**
      * Normalizes dropdown item options by removing tab specific keys `content` and `contentOptions`, and also
      * configure `panes` accordingly.
-     * @param string $itemNumber number of the item
-     * @param array $items the dropdown items configuration.
-     * @param array $panes the panes reference array.
+     * @param int|string $itemNumber number of the item
+     * @param array<array-key, mixed> $items the dropdown items configuration.
+     * @param list<string> $panes the panes reference array.
      * @return bool whether any of the dropdown items is `active` or not.
      * @throws InvalidConfigException
      */
-    protected function renderDropdown($itemNumber, &$items, &$panes)
+    protected function renderDropdown(int|string $itemNumber, array &$items, array &$panes): bool
     {
         $itemActive = false;
 
@@ -321,11 +324,11 @@ class Tabs extends Widget
     /**
      * Renders tab panes.
      *
-     * @param array $panes
+     * @param list<string> $panes
      * @return string the rendering result.
      * @since 2.0.7
      */
-    public function renderPanes($panes)
+    public function renderPanes(array $panes): string
     {
         return $this->renderTabContent ? "\n" . Html::tag('div', implode("\n", $panes), $this->tabContentOptions) : '';
     }

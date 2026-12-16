@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -55,13 +57,13 @@ use yii\helpers\ArrayHelper;
 class Collapse extends Widget
 {
     /**
-     * @var array list of groups in the collapse widget. Each array element represents a single
+     * @var array<array-key, array<string, mixed>|string|int|float|\Stringable> list of groups in the collapse widget. Each array element represents a single
      * group with the following structure:
      *
      * - label: string, required, the group header label.
      * - encode: bool, optional, whether this label should be HTML-encoded. This param will override
      *   global `$this->encodeLabels` param.
-     * - content: array|string|object, required, the content (HTML) of the group
+     * - content: array|string|int|float|\Stringable, required, the content (HTML) of the group
      * - options: array, optional, the HTML attributes of the group
      * - contentOptions: optional, the HTML attributes of the group's content
      *
@@ -86,19 +88,19 @@ class Collapse extends Widget
      * ])
      * ```
      */
-    public $items = [];
+    public array $items = [];
     /**
      * @var bool whether the labels for header items should be HTML-encoded.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
     /**
      * @var bool whether to close other items if an item is opened. Defaults to `true` which causes an
      * accordion effect. Set this to `false` to allow keeping multiple items open at once.
      * @since 2.0.7
      */
-    public $autoCloseItems = true;
+    public bool $autoCloseItems = true;
     /**
-     * @var array the HTML options for the item toggle tag. Key 'tag' might be used here for the tag name specification.
+     * @var array<string, mixed> the HTML options for the item toggle tag. Key 'tag' might be used here for the tag name specification.
      * For example:
      *
      * ```php
@@ -110,13 +112,14 @@ class Collapse extends Widget
      *
      * @since 2.0.8
      */
-    public $itemToggleOptions = [];
+    public array $itemToggleOptions = [];
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         Html::addCssClass($this->options, ['widget' => 'panel-group']);
@@ -125,7 +128,8 @@ class Collapse extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         $this->registerPlugin('collapse');
         return implode("\n", [
@@ -140,7 +144,7 @@ class Collapse extends Widget
      * @throws InvalidConfigException if label isn't specified
      * @return string the rendering result
      */
-    public function renderItems()
+    public function renderItems(): string
     {
         $items = [];
         $index = 0;
@@ -151,9 +155,9 @@ class Collapse extends Widget
             if (!array_key_exists('label', $item)) {
                 if (is_int($key)) {
                     throw new InvalidConfigException("The 'label' option is required.");
-                } else {
-                    $item['label'] = $key;
                 }
+
+                $item['label'] = $key;
             }
             $header = $item['label'];
             $options = ArrayHelper::getValue($item, 'options', []);
@@ -167,12 +171,12 @@ class Collapse extends Widget
     /**
      * Renders a single collapsible item group
      * @param string $header a label of the item group [[items]]
-     * @param array $item a single item from [[items]]
+     * @param array<string, mixed> $item a single item from [[items]]
      * @param int $index the item index as each item group content must have an id
      * @return string the rendering result
      * @throws InvalidConfigException
      */
-    public function renderItem($header, $item, $index)
+    public function renderItem(string $header, array $item, int $index): string
     {
         if (array_key_exists('content', $item)) {
             $id = $this->options['id'] . '-collapse' . $index;
@@ -180,7 +184,7 @@ class Collapse extends Widget
             $options['id'] = $id;
             Html::addCssClass($options, ['widget' => 'panel-collapse', 'collapse' => 'collapse']);
 
-            $encodeLabel = isset($item['encode']) ? $item['encode'] : $this->encodeLabels;
+            $encodeLabel = $item['encode'] ?? $this->encodeLabels;
             if ($encodeLabel) {
                 $header = Html::encode($header);
             }
@@ -215,8 +219,8 @@ class Collapse extends Widget
 
             $header = Html::tag('h4', $headerToggle, ['class' => 'panel-title']);
 
-            if (is_string($item['content']) || is_numeric($item['content']) || is_object($item['content'])) {
-                $content = Html::tag('div', $item['content'], ['class' => 'panel-body']) . "\n";
+            if (is_string($item['content']) || is_numeric($item['content']) || $item['content'] instanceof \Stringable) {
+                $content = Html::tag('div', (string) $item['content'], ['class' => 'panel-body']) . "\n";
             } elseif (is_array($item['content'])) {
                 $content = Html::ul($item['content'], [
                     'class' => 'list-group',

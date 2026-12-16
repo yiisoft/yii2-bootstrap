@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -40,16 +42,16 @@ use yii\helpers\ArrayHelper;
 class Carousel extends Widget
 {
     /**
-     * @var array|bool the labels for the previous and the next control buttons.
+     * @var array<int, string>|false the labels for the previous and the next control buttons.
      * If false, it means the previous and the next control buttons should not be displayed.
      */
-    public $controls = ['&lsaquo;', '&rsaquo;'];
+    public array|false $controls = ['&lsaquo;', '&rsaquo;'];
     /**
      * @var bool whether carousel indicators (<ol> tag with anchors to items) should be displayed or not.
      */
-    public $showIndicators = true;
+    public bool $showIndicators = true;
     /**
-     * @var array list of slides in the carousel. Each array element represents a single
+     * @var array<array-key, string|array<string, mixed>> list of slides in the carousel. Each array element represents a single
      * slide with the following structure:
      *
      * ```php
@@ -63,13 +65,14 @@ class Carousel extends Widget
      * ]
      * ```
      */
-    public $items = [];
+    public array $items = [];
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         Html::addCssClass($this->options, ['widget' => 'carousel']);
@@ -78,7 +81,8 @@ class Carousel extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         $this->registerPlugin('carousel');
         return implode("\n", [
@@ -94,7 +98,7 @@ class Carousel extends Widget
      * Renders carousel indicators.
      * @return string the rendering result
      */
-    public function renderIndicators()
+    public function renderIndicators(): string
     {
         if ($this->showIndicators === false) {
             return '';
@@ -115,11 +119,11 @@ class Carousel extends Widget
      * Renders carousel items as specified on [[items]].
      * @return string the rendering result
      */
-    public function renderItems()
+    public function renderItems(): string
     {
         $items = [];
-        for ($i = 0, $count = count($this->items); $i < $count; $i++) {
-            $items[] = $this->renderItem($this->items[$i], $i);
+        foreach ($this->items as $item) {
+            $items[] = $this->renderItem($item, count($items));
         }
 
         return Html::tag('div', implode("\n", $items), ['class' => 'carousel-inner']);
@@ -127,12 +131,12 @@ class Carousel extends Widget
 
     /**
      * Renders a single carousel item
-     * @param string|array $item a single item from [[items]]
+     * @param string|array<string, mixed> $item a single item from [[items]]
      * @param int $index the item index as the first item should be set to `active`
      * @return string the rendering result
      * @throws InvalidConfigException if the item is invalid
      */
-    public function renderItem($item, $index)
+    public function renderItem(array|string $item, int $index): string
     {
         if (is_string($item)) {
             $content = $item;
@@ -161,7 +165,7 @@ class Carousel extends Widget
      * Renders previous and next control buttons.
      * @throws InvalidConfigException if [[controls]] is invalid.
      */
-    public function renderControls()
+    public function renderControls(): string
     {
         if (isset($this->controls[0], $this->controls[1])) {
             return Html::a($this->controls[0], '#' . $this->options['id'], [
@@ -172,10 +176,12 @@ class Carousel extends Widget
                 'class' => 'right carousel-control',
                 'data-slide' => 'next',
             ]);
-        } elseif ($this->controls === false) {
-            return '';
-        } else {
-            throw new InvalidConfigException('The "controls" property must be either false or an array of two elements.');
         }
+
+        if ($this->controls === false) {
+            return '';
+        }
+
+        throw new InvalidConfigException('The "controls" property must be either false or an array of two elements.');
     }
 }

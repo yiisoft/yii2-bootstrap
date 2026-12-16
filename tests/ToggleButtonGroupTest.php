@@ -82,5 +82,5 @@ HTML;
 
 class ToggleButtonGroupTestModel extends Model
 {
-    public $value;
+    public ?string $value = null;
 }

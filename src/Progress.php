@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -62,18 +64,18 @@ class Progress extends Widget
     /**
      * @var string the button label.
      */
-    public $label;
+    public string $label = '';
     /**
      * @var int the amount of progress as a percentage.
      */
-    public $percent = 0;
+    public int $percent = 0;
     /**
-     * @var array the HTML attributes of the bar.
+     * @var array<string, mixed> the HTML attributes of the bar.
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      */
-    public $barOptions = [];
+    public array $barOptions = [];
     /**
-     * @var array a set of bars that are stacked together to form a single progress bar.
+     * @var array<array-key, array{percent?: int, label?: string, options?: array<string, mixed>}> a set of bars that are stacked together to form a single progress bar.
      * Each bar is an array of the following structure:
      *
      * ```php
@@ -87,14 +89,15 @@ class Progress extends Widget
      * ]
      * ```
      */
-    public $bars;
+    public array $bars = [];
 
 
     /**
      * Initializes the widget.
      * If you override this method, make sure you call the parent implementation first.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         Html::addCssClass($this->options, ['widget' => 'progress']);
@@ -103,7 +106,8 @@ class Progress extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         BootstrapAsset::register($this->getView());
         return implode("\n", [
@@ -118,7 +122,7 @@ class Progress extends Widget
      * @return string the rendering result.
      * @throws InvalidConfigException if the "percent" option is not set in a stacked progress bar.
      */
-    protected function renderProgress()
+    protected function renderProgress(): string
     {
         if (empty($this->bars)) {
             return $this->renderBar($this->percent, $this->label, $this->barOptions);
@@ -140,10 +144,10 @@ class Progress extends Widget
      * Generates a bar
      * @param int $percent the percentage of the bar
      * @param string $label, optional, the label to display at the bar
-     * @param array $options the HTML attributes of the bar
+     * @param array<string, mixed> $options the HTML attributes of the bar
      * @return string the rendering result.
      */
-    protected function renderBar($percent, $label = '', $options = [])
+    protected function renderBar(int $percent, string $label = '', array $options = []): string
     {
         $defaultOptions = [
             'role' => 'progressbar',

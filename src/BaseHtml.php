@@ -6,8 +6,11 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
+use yii\base\Model;
 use yii\helpers\ArrayHelper;
 
 /**
@@ -23,7 +26,7 @@ class BaseHtml extends \yii\helpers\Html
     /**
      * Composes icon HTML for bootstrap Glyphicons.
      * @param string $name icon short name, for example: 'star'
-     * @param array $options the tag options in terms of name-value pairs. These will be rendered as
+     * @param array<string, mixed> $options the tag options in terms of name-value pairs. These will be rendered as
      * the attributes of the resulting tag. There are also a special options:
      *
      * - tag: string, tag to be rendered, by default 'span' is used.
@@ -32,7 +35,7 @@ class BaseHtml extends \yii\helpers\Html
      * @return string icon HTML.
      * @see https://getbootstrap.com/components/#glyphicons
      */
-    public static function icon($name, $options = [])
+    public static function icon(string $name, array $options = []): string
     {
         $tag = ArrayHelper::remove($options, 'tag', 'span');
         $classPrefix = ArrayHelper::remove($options, 'prefix', 'glyphicon glyphicon-');
@@ -46,7 +49,7 @@ class BaseHtml extends \yii\helpers\Html
      * By default value will be HTML-encoded using [[encode()]], you may control this behavior
      * via 'encode' option.
      * @param string $value static control value.
-     * @param array $options the tag options in terms of name-value pairs. These will be rendered as
+     * @param array<string, mixed> $options the tag options in terms of name-value pairs. These will be rendered as
      * the attributes of the resulting tag. There are also a special options:
      *
      * - encode: bool, whether value should be HTML-encoded or not.
@@ -54,10 +57,9 @@ class BaseHtml extends \yii\helpers\Html
      * @return string generated HTML
      * @see https://getbootstrap.com/css/#forms-controls-static
      */
-    public static function staticControl($value, $options = [])
+    public static function staticControl(string $value, array $options = []): string
     {
         static::addCssClass($options, 'form-control-static');
-        $value = (string) $value;
         if (isset($options['encode'])) {
             $encode = $options['encode'];
             unset($options['encode']);
@@ -69,14 +71,14 @@ class BaseHtml extends \yii\helpers\Html
 
     /**
      * Generates a Bootstrap static form control for the given model attribute.
-     * @param \yii\base\Model $model the model object.
+     * @param Model $model the model object.
      * @param string $attribute the attribute name or expression. See [[getAttributeName()]] for the format
      * about attribute expression.
-     * @param array $options the tag options in terms of name-value pairs. See [[staticControl()]] for details.
+     * @param array<string, mixed> $options the tag options in terms of name-value pairs. See [[staticControl()]] for details.
      * @return string generated HTML
      * @see staticControl()
      */
-    public static function activeStaticControl($model, $attribute, $options = [])
+    public static function activeStaticControl(Model $model, string $attribute, array $options = []): string
     {
         if (isset($options['value'])) {
             $value = $options['value'];
@@ -84,19 +86,23 @@ class BaseHtml extends \yii\helpers\Html
         } else {
             $value = static::getAttributeValue($model, $attribute);
         }
-        return static::staticControl($value, $options);
+        return static::staticControl((string) $value, $options);
     }
 
     /**
      * {@inheritdoc}
+     * @param string|array<array-key, mixed>|null $selection
+     * @param array<array-key, string> $items
+     * @param array<string, mixed> $options
      * @since 2.0.8
      */
-    public static function radioList($name, $selection = null, $items = [], $options = [])
+    #[\Override]
+    public static function radioList($name, $selection = null, $items = [], $options = []): string
     {
         if (!isset($options['item'])) {
             $itemOptions = ArrayHelper::remove($options, 'itemOptions', []);
             $encode = ArrayHelper::getValue($options, 'encode', true);
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode) {
+            $options['item'] = static function (int $index, string $label, string $name, bool $checked, int|string $value) use ($itemOptions, $encode): string {
                 $options = array_merge([
                     'label' => $encode ? static::encode($label) : $label,
                     'value' => $value
@@ -110,14 +116,18 @@ class BaseHtml extends \yii\helpers\Html
 
     /**
      * {@inheritdoc}
+     * @param string|array<array-key, mixed>|null $selection
+     * @param array<array-key, string> $items
+     * @param array<string, mixed> $options
      * @since 2.0.8
      */
-    public static function checkboxList($name, $selection = null, $items = [], $options = [])
+    #[\Override]
+    public static function checkboxList($name, $selection = null, $items = [], $options = []): string
     {
         if (!isset($options['item'])) {
             $itemOptions = ArrayHelper::remove($options, 'itemOptions', []);
             $encode = ArrayHelper::getValue($options, 'encode', true);
-            $options['item'] = function ($index, $label, $name, $checked, $value) use ($itemOptions, $encode) {
+            $options['item'] = static function (int $index, string $label, string $name, bool $checked, int|string $value) use ($itemOptions, $encode): string {
                 $options = array_merge([
                     'label' => $encode ? static::encode($label) : $label,
                     'value' => $value
@@ -131,9 +141,11 @@ class BaseHtml extends \yii\helpers\Html
 
     /**
      * {@inheritdoc}
+     * @param array<string, mixed> $options
      * @since 2.0.8
      */
-    public static function error($model, $attribute, $options = [])
+    #[\Override]
+    public static function error($model, $attribute, $options = []): string
     {
         if (!array_key_exists('tag', $options)) {
             $options['tag'] = 'p';

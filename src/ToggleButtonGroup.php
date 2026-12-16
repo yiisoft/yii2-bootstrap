@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\base\InvalidConfigException;
@@ -34,28 +36,29 @@ class ToggleButtonGroup extends InputWidget
      * - 'checkbox'
      * - 'radio'
      */
-    public $type;
+    public string $type = '';
     /**
-     * @var array the data item used to generate the checkboxes.
+     * @var array<array-key, string> the data item used to generate the checkboxes.
      * The array values are the labels, while the array keys are the corresponding checkbox or radio values.
      */
-    public $items = [];
+    public array $items = [];
     /**
-     * @var array, the HTML attributes for the label (button) tag.
+     * @var array<string, mixed> the HTML attributes for the label (button) tag.
      * @see Html::checkbox()
      * @see Html::radio()
      */
-    public $labelOptions = [];
+    public array $labelOptions = [];
     /**
      * @var bool whether the items labels should be HTML-encoded.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
 
 
     /**
      * {@inheritdoc}
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         $this->registerPlugin('button');
@@ -66,29 +69,26 @@ class ToggleButtonGroup extends InputWidget
     /**
      * {@inheritdoc}
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
-        if (!isset($this->options['item'])) {
-            $this->options['item'] = [$this, 'renderItem'];
+        $this->options['item'] ??= [$this, 'renderItem'];
+        $hasModel = $this->hasModel();
+        if ($hasModel) {
+            assert($this->model !== null && $this->attribute !== null);
+        } else {
+            assert($this->name !== null);
         }
-        switch ($this->type) {
-            case 'checkbox':
-                if ($this->hasModel()) {
-                    return Html::activeCheckboxList($this->model, $this->attribute, $this->items, $this->options);
-                } else {
-                    return Html::checkboxList($this->name, $this->value, $this->items, $this->options);
-                }
-                // no break
-            case 'radio':
-                if ($this->hasModel()) {
-                    return Html::activeRadioList($this->model, $this->attribute, $this->items, $this->options);
-                } else {
-                    return Html::radioList($this->name, $this->value, $this->items, $this->options);
-                }
-                // no break
-            default:
-                throw new InvalidConfigException("Unsupported type '{$this->type}'");
-        }
+
+        return match ($this->type) {
+            'checkbox' => $hasModel
+                ? Html::activeCheckboxList($this->model, $this->attribute, $this->items, $this->options)
+                : Html::checkboxList($this->name, $this->value, $this->items, $this->options),
+            'radio' => $hasModel
+                ? Html::activeRadioList($this->model, $this->attribute, $this->items, $this->options)
+                : Html::radioList($this->name, $this->value, $this->items, $this->options),
+            default => throw new InvalidConfigException("Unsupported type '{$this->type}'"),
+        };
     }
 
     /**
@@ -97,12 +97,12 @@ class ToggleButtonGroup extends InputWidget
      * @param string $label item label.
      * @param string $name input name.
      * @param bool $checked whether value is checked or not.
-     * @param string $value input value.
+     * @param int|string $value input value.
      * @return string generated HTML.
      * @see Html::checkbox()
      * @see Html::radio()
      */
-    public function renderItem($index, $label, $name, $checked, $value)
+    public function renderItem(int $index, string $label, string $name, bool $checked, int|string $value): string
     {
         $labelOptions = $this->labelOptions;
         Html::addCssClass($labelOptions, 'btn');

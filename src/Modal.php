@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\helpers\ArrayHelper;
@@ -34,42 +36,42 @@ use yii\helpers\ArrayHelper;
  */
 class Modal extends Widget
 {
-    public const SIZE_LARGE = 'modal-lg';
-    public const SIZE_SMALL = 'modal-sm';
-    public const SIZE_DEFAULT = '';
+    public const string SIZE_LARGE = 'modal-lg';
+    public const string SIZE_SMALL = 'modal-sm';
+    public const string SIZE_DEFAULT = '';
 
     /**
-     * @var string the header content in the modal window.
+     * @var string|null the header content in the modal window.
      */
-    public $header;
+    public ?string $header = null;
     /**
-     * @var string additional header options
+     * @var array<string, mixed> additional header options
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      * @since 2.0.1
      */
-    public $headerOptions;
+    public array $headerOptions = [];
     /**
-     * @var array body options
+     * @var array<string, mixed> body options
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      * @since 2.0.7
      */
-    public $bodyOptions = ['class' => 'modal-body'];
+    public array $bodyOptions = ['class' => 'modal-body'];
     /**
-     * @var string the footer content in the modal window.
+     * @var string|null the footer content in the modal window.
      */
-    public $footer;
+    public ?string $footer = null;
     /**
-     * @var string additional footer options
+     * @var array<string, mixed> additional footer options
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      * @since 2.0.1
      */
-    public $footerOptions;
+    public array $footerOptions = [];
     /**
      * @var string the modal size. Can be [[SIZE_LARGE]] or [[SIZE_SMALL]], or empty for default.
      */
-    public $size;
+    public string $size = self::SIZE_DEFAULT;
     /**
-     * @var array|false the options for rendering the close button tag.
+     * @var array<string, mixed>|false the options for rendering the close button tag.
      * The close button is displayed in the header of the modal window. Clicking
      * on the button will hide the modal window. If this is false, no close button will be rendered.
      *
@@ -82,9 +84,9 @@ class Modal extends Widget
      * Please refer to the [Modal plugin help](https://getbootstrap.com/javascript/#modals)
      * for the supported HTML attributes.
      */
-    public $closeButton = [];
+    public array|false $closeButton = [];
     /**
-     * @var array|false the options for rendering the toggle button tag.
+     * @var array<string, mixed>|false the options for rendering the toggle button tag.
      * The toggle button is used to toggle the visibility of the modal window.
      * If this property is false, no toggle button will be rendered.
      *
@@ -97,13 +99,14 @@ class Modal extends Widget
      * Please refer to the [Modal plugin help](https://getbootstrap.com/javascript/#modals)
      * for the supported HTML attributes.
      */
-    public $toggleButton = false;
+    public array|false $toggleButton = false;
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
 
@@ -120,7 +123,8 @@ class Modal extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): void
     {
         echo "\n" . $this->renderBodyEnd();
         echo "\n" . $this->renderFooter();
@@ -135,7 +139,7 @@ class Modal extends Widget
      * Renders the header HTML markup of the modal
      * @return string the rendering result
      */
-    protected function renderHeader()
+    protected function renderHeader(): ?string
     {
         $button = $this->renderCloseButton();
         if ($button !== null) {
@@ -144,16 +148,16 @@ class Modal extends Widget
         if ($this->header !== null) {
             Html::addCssClass($this->headerOptions, ['widget' => 'modal-header']);
             return Html::tag('div', "\n" . $this->header . "\n", $this->headerOptions);
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     /**
      * Renders the opening tag of the modal body.
      * @return string the rendering result
      */
-    protected function renderBodyBegin()
+    protected function renderBodyBegin(): string
     {
         return Html::beginTag('div', $this->bodyOptions);
     }
@@ -162,30 +166,30 @@ class Modal extends Widget
      * Renders the closing tag of the modal body.
      * @return string the rendering result
      */
-    protected function renderBodyEnd()
+    protected function renderBodyEnd(): string
     {
         return Html::endTag('div');
     }
 
     /**
      * Renders the HTML markup for the footer of the modal
-     * @return string the rendering result
+     * @return null|string the rendering result
      */
-    protected function renderFooter()
+    protected function renderFooter(): ?string
     {
         if ($this->footer !== null) {
             Html::addCssClass($this->footerOptions, ['widget' => 'modal-footer']);
             return Html::tag('div', "\n" . $this->footer . "\n", $this->footerOptions);
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     /**
      * Renders the toggle button.
-     * @return string the rendering result
+     * @return null|string the rendering result
      */
-    protected function renderToggleButton()
+    protected function renderToggleButton(): ?string
     {
         if (($toggleButton = $this->toggleButton) !== false) {
             $tag = ArrayHelper::remove($toggleButton, 'tag', 'button');
@@ -195,16 +199,16 @@ class Modal extends Widget
             }
 
             return Html::tag($tag, $label, $toggleButton);
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     /**
      * Renders the close button.
-     * @return string the rendering result
+     * @return null|string the rendering result
      */
-    protected function renderCloseButton()
+    protected function renderCloseButton(): ?string
     {
         if (($closeButton = $this->closeButton) !== false) {
             $tag = ArrayHelper::remove($closeButton, 'tag', 'button');
@@ -214,16 +218,16 @@ class Modal extends Widget
             }
 
             return Html::tag($tag, $label, $closeButton);
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     /**
      * Initializes the widget options.
      * This method sets the default values for various options.
      */
-    protected function initOptions()
+    protected function initOptions(): void
     {
         $this->options = array_merge([
             'class' => 'fade',

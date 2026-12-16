@@ -5,6 +5,7 @@ Yii Framework 2 bootstrap extension Change Log
 ------------------------
 
 - Enh #300: Raise min version to PHP 8.3 (@s1lver)
+- Enh #: Improved strict typing (@s1lver)
 
 
 2.1.0 December 15, 2026

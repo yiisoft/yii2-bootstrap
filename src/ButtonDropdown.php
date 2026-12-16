@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\helpers\ArrayHelper;
@@ -38,48 +40,49 @@ class ButtonDropdown extends Widget
     /**
      * @var string the button label
      */
-    public $label = 'Button';
+    public string $label = 'Button';
     /**
-     * @var array the HTML attributes for the container tag. The following special options are recognized:
+     * @var array<string, mixed> the HTML attributes for the container tag. The following special options are recognized:
      *
      * - tag: string, defaults to "div", the name of the container tag.
      *
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      * @since 2.0.1
      */
-    public $containerOptions = [];
+    public array $containerOptions = [];
     /**
-     * @var array the HTML attributes of the button.
+     * @var array<string, mixed> the HTML attributes of the button.
      * @see \yii\helpers\Html::renderTagAttributes() for details on how attributes are being rendered.
      */
-    public $options = [];
+    public array $options = [];
     /**
-     * @var array the configuration array for [[Dropdown]].
+     * @var array<string, mixed> the configuration array for [[Dropdown]].
      */
-    public $dropdown = [];
+    public array $dropdown = [];
     /**
      * @var bool whether to display a group of split-styled button group.
      */
-    public $split = false;
+    public bool $split = false;
     /**
      * @var string the tag to use to render the button
      */
-    public $tagName = 'button';
+    public string $tagName = 'button';
     /**
      * @var bool whether the label should be HTML-encoded.
      */
-    public $encodeLabel = true;
+    public bool $encodeLabel = true;
     /**
-     * @var string name of a class to use for rendering dropdowns withing this widget. Defaults to [[Dropdown]].
+     * @var class-string<Widget> name of a class to use for rendering dropdowns within this widget. Defaults to [[Dropdown]].
      * @since 2.0.7
      */
-    public $dropdownClass = 'yii\bootstrap\Dropdown';
+    public string $dropdownClass = Dropdown::class;
 
 
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         // @todo use [[options]] instead of [[containerOptions]] and introduce [[buttonOptions]] before 2.1 release
         Html::addCssClass($this->containerOptions, ['widget' => 'btn-group']);
@@ -99,7 +102,7 @@ class ButtonDropdown extends Widget
      * Generates the button dropdown.
      * @return string the rendering result.
      */
-    protected function renderButton()
+    protected function renderButton(): string
     {
         Html::addCssClass($this->options, ['widget' => 'btn']);
         $label = $this->label;
@@ -149,12 +152,11 @@ class ButtonDropdown extends Widget
      * Generates the dropdown menu.
      * @return string the rendering result.
      */
-    protected function renderDropdown()
+    protected function renderDropdown(): string
     {
         $config = $this->dropdown;
         $config['clientOptions'] = false;
         $config['view'] = $this->getView();
-        /** @var Widget $dropdownClass */
         $dropdownClass = $this->dropdownClass;
         return $dropdownClass::widget($config);
     }

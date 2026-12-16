@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use Yii;
@@ -55,7 +57,7 @@ use yii\helpers\ArrayHelper;
 class Nav extends Widget
 {
     /**
-     * @var array list of items in the nav widget. Each array element represents a single
+     * @var array<array-key, string|array<string, mixed>> list of items in the nav widget. Each array element represents a single
      * menu item which can be either a string or an array with the following structure:
      *
      * - label: string, required, the nav item label.
@@ -71,59 +73,61 @@ class Nav extends Widget
      *
      * If a menu item is a string, it will be rendered directly without HTML encoding.
      */
-    public $items = [];
+    public array $items = [];
     /**
      * @var bool whether the nav items labels should be HTML-encoded.
      */
-    public $encodeLabels = true;
+    public bool $encodeLabels = true;
     /**
      * @var bool whether to automatically activate items according to whether their route setting
      * matches the currently requested route.
      * @see isItemActive
      */
-    public $activateItems = true;
+    public bool $activateItems = true;
     /**
      * @var bool whether to activate parent menu items when one of the corresponding child menu items is active.
      */
-    public $activateParents = false;
+    public bool $activateParents = false;
     /**
-     * @var string the route used to determine if a menu item is active or not.
+     * @var string|null the route used to determine if a menu item is active or not.
      * If not set, it will use the route of the current request.
      * @see params
      * @see isItemActive
      */
-    public $route;
+    public ?string $route = null;
     /**
-     * @var array the parameters used to determine if a menu item is active or not.
+     * @var array<string, mixed>|null the parameters used to determine if a menu item is active or not.
      * If not set, it will use `$_GET`.
      * @see route
      * @see isItemActive
      */
-    public $params;
+    public ?array $params = null;
     /**
-     * @var string this property allows you to customize the HTML which is used to generate the drop down caret symbol,
+     * @var string|null this property allows you to customize the HTML which is used to generate the drop down caret symbol,
      * which is displayed next to the button text to indicate the drop down functionality.
      * Defaults to `null` which means `<span class="caret"></span>` will be used. To disable the caret, set this property to be an empty string.
      */
-    public $dropDownCaret;
+    public ?string $dropDownCaret = null;
     /**
-     * @var string name of a class to use for rendering dropdowns within this widget. Defaults to [[Dropdown]].
+     * @var class-string<Widget> name of a class to use for rendering dropdowns within this widget. Defaults to [[Dropdown]].
      * @since 2.0.7
      */
-    public $dropdownClass = 'yii\bootstrap\Dropdown';
+    public string $dropdownClass = Dropdown::class;
 
 
     /**
      * Initializes the widget.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
-        if ($this->route === null && Yii::$app->controller !== null) {
+        if ($this->route === null && Yii::$app?->controller !== null) {
             $this->route = Yii::$app->controller->getRoute();
         }
         if ($this->params === null) {
-            $this->params = Yii::$app->request->getQueryParams();
+            $request = Yii::$app?->request;
+            $this->params = $request instanceof \yii\web\Request ? $request->getQueryParams() : [];
         }
         if ($this->dropDownCaret === null) {
             $this->dropDownCaret = '<span class="caret"></span>';
@@ -134,7 +138,8 @@ class Nav extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         BootstrapAsset::register($this->getView());
         return $this->renderItems();
@@ -143,7 +148,7 @@ class Nav extends Widget
     /**
      * Renders widget items.
      */
-    public function renderItems()
+    public function renderItems(): string
     {
         $items = [];
         foreach ($this->items as $i => $item) {
@@ -158,11 +163,11 @@ class Nav extends Widget
 
     /**
      * Renders a widget's item.
-     * @param string|array $item the item to render.
+     * @param string|array<string, mixed> $item the item to render.
      * @return string the rendering result.
      * @throws InvalidConfigException
      */
-    public function renderItem($item)
+    public function renderItem(array|string $item): string
     {
         if (is_string($item)) {
             return $item;
@@ -170,7 +175,7 @@ class Nav extends Widget
         if (!isset($item['label'])) {
             throw new InvalidConfigException("The 'label' option is required.");
         }
-        $encodeLabel = isset($item['encode']) ? $item['encode'] : $this->encodeLabels;
+        $encodeLabel = $item['encode'] ?? $this->encodeLabels;
         $label = $encodeLabel ? Html::encode($item['label']) : $item['label'];
         $options = ArrayHelper::getValue($item, 'options', []);
         $items = ArrayHelper::getValue($item, 'items');
@@ -208,14 +213,13 @@ class Nav extends Widget
     /**
      * Renders the given items as a dropdown.
      * This method is called to create sub-menus.
-     * @param array $items the given items. Please refer to [[Dropdown::items]] for the array structure.
-     * @param array $parentItem the parent item information. Please refer to [[items]] for the structure of this array.
+     * @param array<array-key, string|array<string, mixed>> $items the given items. Please refer to [[Dropdown::items]] for the array structure.
+     * @param array<string, mixed> $parentItem the parent item information. Please refer to [[items]] for the structure of this array.
      * @return string the rendering result.
      * @since 2.0.1
      */
-    protected function renderDropdown($items, $parentItem)
+    protected function renderDropdown(array $items, array $parentItem): string
     {
-        /** @var Widget $dropdownClass */
         $dropdownClass = $this->dropdownClass;
         return $dropdownClass::widget([
             'options' => ArrayHelper::getValue($parentItem, 'dropDownOptions', []),
@@ -228,18 +232,18 @@ class Nav extends Widget
 
     /**
      * Check to see if a child item is active optionally activating the parent.
-     * @param array $items @see items
+     * @param array<array-key, string|array<string, mixed>> $items @see items
      * @param bool $active should the parent be active too
-     * @return array @see items
+     * @return array<array-key, string|array<string, mixed>> @see items
      */
-    protected function isChildActive($items, &$active)
+    protected function isChildActive(array $items, bool &$active): array
     {
         foreach ($items as $i => $child) {
-            if (is_array($child) && !ArrayHelper::getValue($child, 'visible', true)) {
+            if (!is_array($child) || !ArrayHelper::getValue($child, 'visible', true)) {
                 continue;
             }
-            if (ArrayHelper::remove($items[$i], 'active', false) || $this->isItemActive($child)) {
-                Html::addCssClass($items[$i]['options'], 'active');
+            if (ArrayHelper::remove($child, 'active', false) || $this->isItemActive($child)) {
+                Html::addCssClass($child['options'], 'active');
                 if ($this->activateParents) {
                     $active = true;
                 }
@@ -247,12 +251,13 @@ class Nav extends Widget
             $childItems = ArrayHelper::getValue($child, 'items');
             if (is_array($childItems)) {
                 $activeParent = false;
-                $items[$i]['items'] = $this->isChildActive($childItems, $activeParent);
+                $child['items'] = $this->isChildActive($childItems, $activeParent);
                 if ($activeParent) {
-                    Html::addCssClass($items[$i]['options'], 'active');
+                    Html::addCssClass($child['options'], 'active');
                     $active = true;
                 }
             }
+            $items[$i] = $child;
         }
         return $items;
     }
@@ -264,17 +269,17 @@ class Nav extends Widget
      * as the route for the item and the rest of the elements are the associated parameters.
      * Only when its route and parameters match [[route]] and [[params]], respectively, will a menu item
      * be considered active.
-     * @param array $item the menu item to be checked
+     * @param array<string, mixed> $item the menu item to be checked
      * @return bool whether the menu item is active
      */
-    protected function isItemActive($item)
+    protected function isItemActive(array $item): bool
     {
         if (!$this->activateItems) {
             return false;
         }
         if (isset($item['url']) && is_array($item['url']) && isset($item['url'][0])) {
             $route = $item['url'][0];
-            if ($route[0] !== '/' && Yii::$app->controller) {
+            if ($route[0] !== '/' && Yii::$app?->controller) {
                 $route = Yii::$app->controller->module->getUniqueId() . '/' . $route;
             }
             if (ltrim($route, '/') !== $this->route) {
@@ -285,7 +290,10 @@ class Nav extends Widget
                 $params = $item['url'];
                 unset($params[0]);
                 foreach ($params as $name => $value) {
-                    if ($value !== null && (!isset($this->params[$name]) || $this->params[$name] != $value)) {
+                    if ($value === null) {
+                        continue;
+                    }
+                    if (self::normalizeQueryParam($this->params[$name] ?? null) !== self::normalizeQueryParam($value)) {
                         return false;
                     }
                 }
@@ -295,5 +303,20 @@ class Nav extends Widget
         }
 
         return false;
+    }
+
+    private static function normalizeQueryParam(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            ksort($value, SORT_STRING);
+            return array_map(self::normalizeQueryParam(...), $value);
+        }
+
+        // Match the scalar representation produced by http_build_query().
+        return match (true) {
+            is_bool($value) => $value ? '1' : '0',
+            is_int($value), is_float($value) => (string) $value,
+            default => $value,
+        };
     }
 }

@@ -177,6 +177,7 @@ EXPECTED;
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME, [
             'horizontalCssClasses' => ['offset' => 'col-sm-offset-2'],
         ]);
+        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->label(false)->staticControl()->render();
         $this->assertStringNotContainsString('<label', $html);
         $this->assertStringContainsString('col-sm-offset-2', $html);
@@ -212,6 +213,7 @@ EXPECTED;
         $html = $this->activeField->inline()->checkboxList(['One'])->render();
         $this->assertStringContainsString('<label class="checkbox-inline">', $html);
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->inline()->checkboxList(['One'], ['template' => '<section>{input}</section>'])->render();
         $this->assertStringContainsString('<section><input', $html);
         $this->assertStringContainsString('type="checkbox"', $html);
@@ -242,8 +244,16 @@ EXPECTED;
         $html = $this->activeField->inline()->radioList(['One'])->render();
         $this->assertStringContainsString('<label class="radio-inline">', $html);
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->inline()->radioList(['One'], ['template' => '<section>{input}</section>'])->render();
         $this->assertStringContainsString('<section><input', $html);
         $this->assertStringContainsString('type="radio"', $html);
+    }
+
+    public function testStaticControlWithNonStringValues(): void
+    {
+        self::assertStringContainsString('<p class="form-control-static"></p>', $this->activeField->staticControl()->render());
+        $this->helperModel->setAttributes([self::ATTRIBUTE_NAME => 42], false);
+        self::assertStringContainsString('<p class="form-control-static">42</p>', $this->activeField->staticControl()->render());
     }
 }

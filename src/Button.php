@@ -6,6 +6,8 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 /**
@@ -28,22 +30,23 @@ class Button extends Widget
     /**
      * @var string the tag to use to render the button
      */
-    public $tagName = 'button';
+    public string $tagName = 'button';
     /**
      * @var string the button label
      */
-    public $label = 'Button';
+    public string $label = 'Button';
     /**
      * @var bool whether the label should be HTML-encoded.
      */
-    public $encodeLabel = true;
+    public bool $encodeLabel = true;
 
 
     /**
      * Initializes the widget.
      * If you override this method, make sure you call the parent implementation first.
      */
-    public function init()
+    #[\Override]
+    public function init(): void
     {
         parent::init();
         $this->clientOptions = false;
@@ -53,7 +56,8 @@ class Button extends Widget
     /**
      * Renders the widget.
      */
-    public function run()
+    #[\Override]
+    public function run(): string
     {
         $this->registerPlugin('button');
         return Html::tag($this->tagName, $this->encodeLabel ? Html::encode($this->label) : $this->label, $this->options);

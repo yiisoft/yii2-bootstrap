@@ -6,9 +6,12 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yii\bootstrap;
 
 use yii\web\AssetBundle;
+use yii\web\JqueryAsset;
 
 /**
  * Asset bundle for the Twitter bootstrap javascript files.
@@ -23,7 +26,7 @@ class BootstrapPluginAsset extends AssetBundle
         'js/bootstrap.js',
     ];
     public $depends = [
-        'yii\web\JqueryAsset',
-        'yii\bootstrap\BootstrapAsset',
+        JqueryAsset::class,
+        BootstrapAsset::class,
     ];
 }

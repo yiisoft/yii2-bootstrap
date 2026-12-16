@@ -65,4 +65,10 @@ HTML;
 
         $this->assertStringContainsString($testContent, $out);
     }
+
+    public function testBrandWithoutUrl(): void
+    {
+        $html = NavBar::widget(['brandLabel' => 'Home', 'brandUrl' => null]);
+        self::assertStringContainsString('<a class="navbar-brand">Home</a>', $html);
+    }
 }
