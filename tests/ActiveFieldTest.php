@@ -170,6 +170,13 @@ EXPECTED;
         $this->assertStringNotContainsString('help-block-error', $html);
     }
 
+    public function testCustomFieldClass(): void
+    {
+        $this->helperForm->fieldClass = \yii\widgets\ActiveField::class;
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        self::assertSame(\yii\widgets\ActiveField::class, $field::class);
+    }
+
     public function testStaticControlWithoutLabel(): void
     {
         $this->helperForm->layout = 'horizontal';
@@ -177,7 +184,6 @@ EXPECTED;
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME, [
             'horizontalCssClasses' => ['offset' => 'col-sm-offset-2'],
         ]);
-        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->label(false)->staticControl()->render();
         $this->assertStringNotContainsString('<label', $html);
         $this->assertStringContainsString('col-sm-offset-2', $html);
@@ -213,7 +219,6 @@ EXPECTED;
         $html = $this->activeField->inline()->checkboxList(['One'])->render();
         $this->assertStringContainsString('<label class="checkbox-inline">', $html);
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
-        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->inline()->checkboxList(['One'], ['template' => '<section>{input}</section>'])->render();
         $this->assertStringContainsString('<section><input', $html);
         $this->assertStringContainsString('type="checkbox"', $html);
@@ -244,7 +249,6 @@ EXPECTED;
         $html = $this->activeField->inline()->radioList(['One'])->render();
         $this->assertStringContainsString('<label class="radio-inline">', $html);
         $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
-        self::assertInstanceOf(ActiveField::class, $field);
         $html = $field->inline()->radioList(['One'], ['template' => '<section>{input}</section>'])->render();
         $this->assertStringContainsString('<section><input', $html);
         $this->assertStringContainsString('type="radio"', $html);

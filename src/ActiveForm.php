@@ -104,10 +104,13 @@ class ActiveForm extends \yii\widgets\ActiveForm
     /**
      * {@inheritdoc}
      * @param array<string, mixed> $options
+     * @return ActiveField the created Bootstrap field, unless a different field class is configured.
      */
     #[\Override]
     public function field($model, $attribute, $options = []): \yii\widgets\ActiveField
     {
-        return parent::field($model, $attribute, $options);
+        /** @var ActiveField $field */
+        $field = parent::field($model, $attribute, $options);
+        return $field;
     }
 }

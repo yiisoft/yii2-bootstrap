@@ -55,8 +55,8 @@ class Alert extends Widget
     public string $body = '';
     /**
      * @var array<string, mixed>|false the options for rendering the close button tag.
-     * The close button is displayed in the header of the modal window. Clicking
-     * on the button will hide the modal window. If this is empty array, no close button will be rendered.
+     * The close button is rendered before the alert content. Clicking it dismisses the alert.
+     * An empty array uses the default button options. If this property is false, no close button is rendered.
      *
      * The following special options are supported:
      *

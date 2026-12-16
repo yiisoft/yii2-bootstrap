@@ -34,6 +34,13 @@ final class AlertTest extends TestCase
         $this->assertContains("jQuery('#notice').on('closed.bs.alert', onClose);", $view->js[View::POS_READY]);
     }
 
+    public function testEmptyCloseButtonOptionsRenderDefaultButton(): void
+    {
+        $html = Alert::widget(['closeButton' => []]);
+        $this->assertStringContainsString('data-dismiss="alert"', $html);
+        $this->assertStringContainsString('&times;</button>', $html);
+    }
+
     public function testPersistentAlert(): void
     {
         $html = Alert::widget(['closeButton' => false, 'body' => 'Pending']);
