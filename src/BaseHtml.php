@@ -48,7 +48,7 @@ class BaseHtml extends \yii\helpers\Html
      *
      * By default value will be HTML-encoded using [[encode()]], you may control this behavior
      * via 'encode' option.
-     * @param string $value static control value.
+     * @param string|int|float $value static control value.
      * @param array<string, mixed> $options the tag options in terms of name-value pairs. These will be rendered as
      * the attributes of the resulting tag. There are also a special options:
      *
@@ -57,9 +57,10 @@ class BaseHtml extends \yii\helpers\Html
      * @return string generated HTML
      * @see https://getbootstrap.com/css/#forms-controls-static
      */
-    public static function staticControl(string $value, array $options = []): string
+    public static function staticControl(string|int|float $value, array $options = []): string
     {
         static::addCssClass($options, 'form-control-static');
+        $value = (string) $value;
         if (isset($options['encode'])) {
             $encode = $options['encode'];
             unset($options['encode']);

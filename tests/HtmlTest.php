@@ -50,11 +50,21 @@ final class HtmlTest extends TestCase
     }
 
     /**
-     * @return list<array{string, array<string, mixed>, string}>
+     * @return list<array{string|int|float, array<string, mixed>, string}>
      */
     public static function dataProviderStaticControl(): array
     {
         return [
+            [
+                42,
+                [],
+                '<p class="form-control-static">42</p>'
+            ],
+            [
+                3.14,
+                ['encode' => false],
+                '<p class="form-control-static">3.14</p>'
+            ],
             [
                 'foo',
                 [],
@@ -79,7 +89,7 @@ final class HtmlTest extends TestCase
      * @param array<string, mixed> $options
      */
     #[DataProvider('dataProviderStaticControl')]
-    public function testStaticControl(string $value, array $options, string $expectedHtml): void
+    public function testStaticControl(string|int|float $value, array $options, string $expectedHtml): void
     {
         $this->assertEquals($expectedHtml, Html::staticControl($value, $options));
     }
