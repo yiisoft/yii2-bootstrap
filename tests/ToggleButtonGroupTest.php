@@ -6,15 +6,16 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\Model;
 use yii\bootstrap\ToggleButtonGroup;
 
-/**
- * @group bootstrap
- */
-class ToggleButtonGroupTest extends TestCase
+#[Group('bootstrap')]
+final class ToggleButtonGroupTest extends TestCase
 {
     public function testCheckbox(): void
     {
@@ -33,7 +34,7 @@ class ToggleButtonGroupTest extends TestCase
 <input type="hidden" name="ToggleButtonGroupTestModel[value]" value=""><div id="togglebuttongrouptestmodel-value" class="btn-group" data-toggle="buttons"><label class="btn"><input type="checkbox" name="ToggleButtonGroupTestModel[value][]" value="1"> item 1</label>
 <label class="btn"><input type="checkbox" name="ToggleButtonGroupTestModel[value][]" value="2"> item 2</label></div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
     public function testRadio(): void
@@ -53,7 +54,7 @@ HTML;
 <input type="hidden" name="ToggleButtonGroupTestModel[value]" value=""><div id="togglebuttongrouptestmodel-value" class="btn-group" data-toggle="buttons"><label class="btn"><input type="radio" name="ToggleButtonGroupTestModel[value]" value="1"> item 1</label>
 <label class="btn"><input type="radio" name="ToggleButtonGroupTestModel[value]" value="2"> item 2</label></div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 }
 

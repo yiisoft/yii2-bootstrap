@@ -6,16 +6,15 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\Dropdown;
 
-/**
- * Tests for Dropdown widget
- *
- * @group bootstrap
- */
-class DropdownTest extends TestCase
+#[Group('bootstrap')]
+final class DropdownTest extends TestCase
 {
     public function testIds(): void
     {
@@ -52,7 +51,7 @@ class DropdownTest extends TestCase
 <li class="dropdown-header">Page3</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     public function testSubMenuOptions(): void
@@ -92,6 +91,6 @@ EXPECTED;
 <li class="dropdown-header">Page4</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 }

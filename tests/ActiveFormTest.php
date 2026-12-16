@@ -6,17 +6,17 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\ActiveForm;
 
-/**
- * Tests for ActiveForm widget
- *
- * @group bootstrap
- */
-class ActiveFormTest extends TestCase
+#[Group('bootstrap')]
+final class ActiveFormTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         // dirty way to have Request object not throwing exception when running testFormNoRoleAttribute()

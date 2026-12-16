@@ -6,17 +6,16 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\Tabs;
 use yii\helpers\Html;
 
-/**
- * Tests for Tabs widget
- *
- * @group bootstrap
- */
-class TabsTest extends TestCase
+#[Group('bootstrap')]
+final class TabsTest extends TestCase
 {
     /**
      * Each tab should have a corresponding unique ID
@@ -246,6 +245,6 @@ class TabsTest extends TestCase
 <div id="mytab-tab1" class="tab-pane">Content 2</div></div></div></div>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $html);
     }
 }

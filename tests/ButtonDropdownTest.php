@@ -6,14 +6,15 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\ButtonDropdown;
 
-/**
- * @group bootstrap
- */
-class ButtonDropdownTest extends TestCase
+#[Group('bootstrap')]
+final class ButtonDropdownTest extends TestCase
 {
     public function testContainerOptions(): void
     {

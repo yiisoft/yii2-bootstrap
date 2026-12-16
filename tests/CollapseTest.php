@@ -6,16 +6,19 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\DynamicModel;
 use yii\bootstrap\Collapse;
 use yii\widgets\ActiveForm;
 
-/**
- * @group bootstrap
- */
-class CollapseTest extends TestCase
+#[Group('bootstrap')]
+final class CollapseTest extends TestCase
 {
     public function testRender(): void
     {
@@ -79,7 +82,7 @@ class CollapseTest extends TestCase
             ]
         ]);
 
-        $this->assertEqualsWithoutLE(<<<HTML
+        self::assertStringEqualsStringIgnoringLineEndings(<<<HTML
 <div id="w0" class="panel-group">
 <div class="panel panel-default"><div class="panel-heading"><h4 class="panel-title"><a class="collapse-toggle collapsed" href="#w0-collapse1" data-toggle="collapse" data-parent="#w0">Collapsible Group Item #1</a>
 </h4></div>
@@ -140,7 +143,7 @@ HTML
             ]
         ]);
 
-        $this->assertEqualsWithoutLE(<<<HTML
+        self::assertStringEqualsStringIgnoringLineEndings(<<<HTML
 <div id="w0" class="panel-group">
 <div class="panel panel-default"><div class="panel-heading"><h4 class="panel-title"><a class="collapse-toggle collapsed" href="#w0-collapse1" data-toggle="collapse" data-parent="#w0">Item1</a>
 </h4></div>
@@ -166,7 +169,10 @@ HTML
             , $output);
     }
 
-    public function invalidItemsProvider(): array
+    /**
+     * @return list<array{list<string|array<string, string>>}>
+     */
+    public static function invalidItemsProvider(): array
     {
         return [
             [ ['content'] ], // only content without label key
@@ -176,9 +182,10 @@ HTML
     }
 
     /**
-     * @dataProvider invalidItemsProvider
+     * @param list<string|array<string, string>> $items
      */
-    public function testMissingLabel($items): void
+    #[DataProvider('invalidItemsProvider')]
+    public function testMissingLabel(array $items): void
     {
         $this->expectException(\yii\base\InvalidConfigException::class);
         Collapse::widget([
@@ -208,7 +215,7 @@ HTML
             ]
         ]);
 
-        $this->assertEqualsWithoutLE(<<<HTML
+        self::assertStringEqualsStringIgnoringLineEndings(<<<HTML
 <div id="w0" class="panel-group">
 <div class="panel panel-default"><div class="panel-heading"><h4 class="panel-title"><a class="collapse-toggle collapsed" href="#w0-collapse1" data-toggle="collapse" data-parent="#w0">Collapsible Group Item #1</a>
 </h4></div>
@@ -246,9 +253,7 @@ HTML
         $this->assertStringNotContainsString('data-parent="', $output);
     }
 
-    /**
-     * @depends testRender
-     */
+    #[Depends('testRender')]
     public function testItemToggleTag(): void
     {
         $items = [
@@ -283,9 +288,7 @@ HTML
         $this->assertStringNotContainsString('collapse-toggle', $output);
     }
 
-    /**
-     * @depends testRender
-     */
+    #[Depends('testRender')]
     public function testItemToggleTagClasses(): void
     {
         $items = [

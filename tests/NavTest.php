@@ -6,20 +6,20 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\Action;
 use yii\base\Module;
 use yii\bootstrap\Nav;
 use yii\web\Controller;
 
-/**
- * Tests for Nav widget
- *
- * @group bootstrap
- */
-class NavTest extends TestCase
+#[Group('bootstrap')]
+final class NavTest extends TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         $this->mockWebApplication([
@@ -75,7 +75,7 @@ class NavTest extends TestCase
 <li class="dropdown-header">Page3</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     public function testRenderDropDownWithDropDownOptions(): void
@@ -114,7 +114,7 @@ EXPECTED;
 <li class="dropdown-header">Page3</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     public function testEmptyItems(): void
@@ -147,7 +147,7 @@ EXPECTED;
 <li><a href="#">Page4</a></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     /**
@@ -177,7 +177,7 @@ EXPECTED;
 <li><a href="/base/index.php?r=site%2Findex">Item2</a></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
         $this->removeMockedAction();
     }
 
@@ -207,7 +207,7 @@ EXPECTED;
 <li class="active"><a href="/base/index.php?r=site%2Findex">Item2</a></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
         $this->removeMockedAction();
     }
 
@@ -241,7 +241,7 @@ EXPECTED;
 <li class="active dropdown-header">Page3</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
         $this->removeMockedAction();
     }
 
@@ -274,7 +274,7 @@ EXPECTED;
 <li class="active dropdown-header">Page3</li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
         $this->removeMockedAction();
     }
 
@@ -306,7 +306,7 @@ EXPECTED;
 <ul id="w0" class="nav"><li class="dropdown active"><a class="dropdown-toggle" href="#" data-toggle="dropdown">Dropdown <span class="caret"></span></a><ul id="w1" class="dropdown-menu"><li class="active dropdown-submenu"><a href="#" tabindex="-1">Sub-dropdown</a><ul><li class="active dropdown-header">Page</li></ul></li></ul></li></ul>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     /**

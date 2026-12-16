@@ -6,14 +6,15 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\Modal;
 
-/**
- * @group bootstrap
- */
-class ModalTest extends TestCase
+#[Group('bootstrap')]
+final class ModalTest extends TestCase
 {
     public function testBodyOptions(): void
     {
@@ -40,6 +41,6 @@ class ModalTest extends TestCase
 </div>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 }

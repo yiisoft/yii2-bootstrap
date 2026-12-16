@@ -6,32 +6,26 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\DynamicModel;
 use yii\bootstrap\ActiveField;
 use yii\bootstrap\ActiveForm;
 use yiiunit\extensions\bootstrap\data\ExtendedActiveField;
 
-class ActiveFieldTest extends TestCase
+#[Group('bootstrap')]
+final class ActiveFieldTest extends TestCase
 {
-    /**
-     * @var ActiveField
-     */
-    private $activeField;
-    /**
-     * @var DynamicModel
-     */
-    private $helperModel;
-    /**
-     * @var ActiveForm
-     */
-    private $helperForm;
-    /**
-     * @var string
-     */
-    private $attributeName = 'attributeName';
+    private readonly ActiveField $activeField;
+    private readonly DynamicModel $helperModel;
+    private readonly ActiveForm $helperForm;
+    private const string ATTRIBUTE_NAME = 'attributeName';
 
+    #[\Override]
     protected function setUp(): void
     {
         // dirty way to have Request object not throwing exception when running testHomeLinkNull()
@@ -40,7 +34,7 @@ class ActiveFieldTest extends TestCase
 
         parent::setUp();
 
-        $this->helperModel = new DynamicModel(['attributeName']);
+        $this->helperModel = new DynamicModel([self::ATTRIBUTE_NAME]);
         ob_start();
         $this->helperForm = ActiveForm::begin(['action' => '/something', 'enableClientScript' => false]);
         ActiveForm::end();
@@ -48,7 +42,7 @@ class ActiveFieldTest extends TestCase
 
         $this->activeField = new ActiveField(['form' => $this->helperForm]);
         $this->activeField->model = $this->helperModel;
-        $this->activeField->attribute = $this->attributeName;
+        $this->activeField->attribute = self::ATTRIBUTE_NAME;
     }
 
     // Tests :
@@ -66,7 +60,7 @@ class ActiveFieldTest extends TestCase
 <p class="help-block help-block-error"></p>
 </div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
     public function testCheckboxList(): void
@@ -82,14 +76,13 @@ HTML;
 <p class="help-block help-block-error"></p>
 </div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
     /**
-     * @depends testRadioList
-     *
      * @see https://github.com/yiisoft/yii2-bootstrap/issues/81
      */
+    #[Depends('testRadioList')]
     public function testRadioListItemOptions(): void
     {
         $content = $this->activeField->radioList([1 => 'name1', 2 => 'name2'], [
@@ -102,10 +95,9 @@ HTML;
     }
 
     /**
-     * @depends testCheckboxList
-     *
      * @see https://github.com/yiisoft/yii2-bootstrap/issues/81
      */
+    #[Depends('testCheckboxList')]
     public function testCheckboxListItemOptions(): void
     {
         $content = $this->activeField->checkboxList([1 => 'name1', 2 => 'name2'], [
@@ -123,7 +115,7 @@ HTML;
 
         $activeField = new ActiveField(['form' => $this->helperForm]);
         $activeField->model = $this->helperModel;
-        $activeField->attribute = $this->attributeName;
+        $activeField->attribute = self::ATTRIBUTE_NAME;
 
         $html = $activeField->render();
         $expectedHtml = <<<EXPECTED
@@ -136,19 +128,17 @@ HTML;
 
 </div>
 EXPECTED;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
-    /**
-     * @depends testHorizontalCssClasses
-     */
+    #[Depends('testHorizontalCssClasses')]
     public function testHorizontalCssClassesOverride(): void
     {
         $this->helperForm->layout = 'horizontal';
 
         $activeField = new ExtendedActiveField(['form' => $this->helperForm]);
         $activeField->model = $this->helperModel;
-        $activeField->attribute = $this->attributeName;
+        $activeField->attribute = self::ATTRIBUTE_NAME;
 
         $html = $activeField->render();
         $expectedHtml = <<<EXPECTED
@@ -161,6 +151,6 @@ EXPECTED;
 
 </div>
 EXPECTED;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 }
