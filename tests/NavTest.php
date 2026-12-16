@@ -337,15 +337,15 @@ EXPECTED;
     {
         $html = Nav::widget([
             'route' => 'site/index',
-            'params' => ['page' => '2'],
+            'params' => ['page' => '2', 'sort' => 'name'],
             'items' => [
                 '<li>Heading</li>',
                 ['label' => 'Other', 'url' => ['/site/other']],
                 ['label' => 'Padded', 'url' => ['/site/index', 'page' => '02']],
                 ['label' => 'Menu', 'items' => [
                     ['label' => 'Hidden', 'visible' => false],
-                    ['label' => 'First', 'url' => ['/site/index', 'page' => 1]],
-                    ['label' => 'Second', 'url' => ['/site/index', 'page' => 2]],
+                    ['label' => 'First', 'url' => ['/site/index', 'sort' => null, 'page' => 1]],
+                    ['label' => 'Second', 'url' => ['/site/index', 'sort' => null, 'page' => 2]],
                 ]],
             ],
         ]);
