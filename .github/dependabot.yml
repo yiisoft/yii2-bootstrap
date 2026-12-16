@@ -30,3 +30,5 @@ updates:
       # This extension supports Bootstrap 3 only.
       # Ignore all updates until Dependabot respects version ignores for Asset Packagist.
       - dependency-name: "bower-asset/bootstrap"
+      - dependency-name: "phpunit/phpunit"
+        update-types: [ "version-update:semver-major" ]

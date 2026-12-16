@@ -379,7 +379,7 @@ class ActiveField extends \yii\widgets\ActiveField
                 'wrapper' => 'col-sm-6',
                 'error' => '',
                 'hint' => 'col-sm-3',
-            ], $this->horizontalCssClasses);
+            ], $this->horizontalCssClasses ?? []);
             if (isset($instanceConfig['horizontalCssClasses'])) {
                 $cssClasses = ArrayHelper::merge($cssClasses, $instanceConfig['horizontalCssClasses']);
             }

@@ -6,15 +6,16 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\Button;
 use yii\bootstrap\ButtonGroup;
 
-/**
- * @group bootstrap
- */
-class ButtonGroupTest extends TestCase
+#[Group('bootstrap')]
+final class ButtonGroupTest extends TestCase
 {
     public function testContainerOptions(): void
     {
@@ -30,7 +31,7 @@ class ButtonGroupTest extends TestCase
 
         static::assertStringContainsString('button-A', $out);
         static::assertStringContainsString('button-B', $out);
-        static::assertStringContainsString('button-B', $out);
+        static::assertStringContainsString('button-D', $out);
         static::assertStringNotContainsString('button-C', $out);
     }
 }

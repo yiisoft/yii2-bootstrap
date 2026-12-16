@@ -6,10 +6,13 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
 use yii\di\Container;
 use yii\helpers\ArrayHelper;
+use yii\web\Application;
 use Yii;
 
 /**
@@ -17,16 +20,14 @@ use Yii;
  */
 abstract class TestCase extends \PHPUnit\Framework\TestCase
 {
+    #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
         $this->mockWebApplication();
     }
 
-    /**
-     * Clean up after test.
-     * By default the application created with [[mockApplication]] will be destroyed.
-     */
+    #[\Override]
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -34,12 +35,11 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param array $config
-     * @param string $appClass
+     * @param array<string, mixed> $config
      */
-    protected function mockWebApplication($config = [], $appClass = '\yii\web\Application')
+    protected function mockWebApplication(array $config = []): void
     {
-        new $appClass(ArrayHelper::merge([
+        new Application(ArrayHelper::merge([
             'id' => 'testapp',
             'basePath' => __DIR__,
             'vendorPath' => dirname(__DIR__) . '/vendor',
@@ -60,23 +60,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
     /**
      * Destroys application in Yii::$app by setting it to null.
      */
-    protected function destroyApplication()
+    protected function destroyApplication(): void
     {
         Yii::$app = null;
         Yii::$container = new Container();
-    }
-
-    /**
-     * Asserting two strings equality ignoring line endings
-     *
-     * @param string $expected
-     * @param string $actual
-     */
-    public function assertEqualsWithoutLE($expected, $actual): void
-    {
-        $expected = str_replace("\r\n", "\n", $expected);
-        $actual = str_replace("\r\n", "\n", $actual);
-
-        $this->assertEquals($expected, $actual);
     }
 }

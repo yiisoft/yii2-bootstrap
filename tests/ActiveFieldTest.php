@@ -6,32 +6,26 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\DynamicModel;
 use yii\bootstrap\ActiveField;
 use yii\bootstrap\ActiveForm;
 use yiiunit\extensions\bootstrap\data\ExtendedActiveField;
 
-class ActiveFieldTest extends TestCase
+#[Group('bootstrap')]
+final class ActiveFieldTest extends TestCase
 {
-    /**
-     * @var ActiveField
-     */
-    private $activeField;
-    /**
-     * @var DynamicModel
-     */
-    private $helperModel;
-    /**
-     * @var ActiveForm
-     */
-    private $helperForm;
-    /**
-     * @var string
-     */
-    private $attributeName = 'attributeName';
+    private readonly ActiveField $activeField;
+    private readonly DynamicModel $helperModel;
+    private readonly ActiveForm $helperForm;
+    private const string ATTRIBUTE_NAME = 'attributeName';
 
+    #[\Override]
     protected function setUp(): void
     {
         // dirty way to have Request object not throwing exception when running testHomeLinkNull()
@@ -40,7 +34,7 @@ class ActiveFieldTest extends TestCase
 
         parent::setUp();
 
-        $this->helperModel = new DynamicModel(['attributeName']);
+        $this->helperModel = new DynamicModel([self::ATTRIBUTE_NAME]);
         ob_start();
         $this->helperForm = ActiveForm::begin(['action' => '/something', 'enableClientScript' => false]);
         ActiveForm::end();
@@ -48,7 +42,7 @@ class ActiveFieldTest extends TestCase
 
         $this->activeField = new ActiveField(['form' => $this->helperForm]);
         $this->activeField->model = $this->helperModel;
-        $this->activeField->attribute = $this->attributeName;
+        $this->activeField->attribute = self::ATTRIBUTE_NAME;
     }
 
     // Tests :
@@ -66,7 +60,7 @@ class ActiveFieldTest extends TestCase
 <p class="help-block help-block-error"></p>
 </div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
     public function testCheckboxList(): void
@@ -82,14 +76,13 @@ HTML;
 <p class="help-block help-block-error"></p>
 </div>
 HTML;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
     /**
-     * @depends testRadioList
-     *
      * @see https://github.com/yiisoft/yii2-bootstrap/issues/81
      */
+    #[Depends('testRadioList')]
     public function testRadioListItemOptions(): void
     {
         $content = $this->activeField->radioList([1 => 'name1', 2 => 'name2'], [
@@ -102,10 +95,9 @@ HTML;
     }
 
     /**
-     * @depends testCheckboxList
-     *
      * @see https://github.com/yiisoft/yii2-bootstrap/issues/81
      */
+    #[Depends('testCheckboxList')]
     public function testCheckboxListItemOptions(): void
     {
         $content = $this->activeField->checkboxList([1 => 'name1', 2 => 'name2'], [
@@ -123,7 +115,7 @@ HTML;
 
         $activeField = new ActiveField(['form' => $this->helperForm]);
         $activeField->model = $this->helperModel;
-        $activeField->attribute = $this->attributeName;
+        $activeField->attribute = self::ATTRIBUTE_NAME;
 
         $html = $activeField->render();
         $expectedHtml = <<<EXPECTED
@@ -136,19 +128,17 @@ HTML;
 
 </div>
 EXPECTED;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
     }
 
-    /**
-     * @depends testHorizontalCssClasses
-     */
+    #[Depends('testHorizontalCssClasses')]
     public function testHorizontalCssClassesOverride(): void
     {
         $this->helperForm->layout = 'horizontal';
 
         $activeField = new ExtendedActiveField(['form' => $this->helperForm]);
         $activeField->model = $this->helperModel;
-        $activeField->attribute = $this->attributeName;
+        $activeField->attribute = self::ATTRIBUTE_NAME;
 
         $html = $activeField->render();
         $expectedHtml = <<<EXPECTED
@@ -161,6 +151,99 @@ EXPECTED;
 
 </div>
 EXPECTED;
-        $this->assertEqualsWithoutLE($expectedHtml, $html);
+        self::assertStringEqualsStringIgnoringLineEndings($expectedHtml, $html);
+    }
+
+    public function testInlineFormInputTemplate(): void
+    {
+        ob_start();
+        $form = ActiveForm::begin(['action' => '/submit', 'layout' => 'inline', 'enableClientScript' => false]);
+        $field = $form->field($this->helperModel, self::ATTRIBUTE_NAME, [
+            'inputTemplate' => '<strong>{input}</strong>',
+        ]);
+        $html = $field->render();
+        ActiveForm::end();
+        ob_end_clean();
+        $this->assertStringContainsString('form-inline', $form->options['class']);
+        $this->assertStringContainsString('class="sr-only"', $html);
+        $this->assertStringContainsString('<strong><input type="text"', $html);
+        $this->assertStringNotContainsString('help-block-error', $html);
+    }
+
+    public function testStaticControlWithoutLabel(): void
+    {
+        $this->helperForm->layout = 'horizontal';
+        $this->helperModel->setAttributes([self::ATTRIBUTE_NAME => 'A & B'], false);
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME, [
+            'horizontalCssClasses' => ['offset' => 'col-sm-offset-2'],
+        ]);
+        $html = $field->label(false)->staticControl()->render();
+        $this->assertStringNotContainsString('<label', $html);
+        $this->assertStringContainsString('col-sm-offset-2', $html);
+        $this->assertStringContainsString('<p class="form-control-static">A &amp; B</p>', $html);
+        $this->assertStringContainsString(
+            '<p class="form-control-static">Override</p>',
+            $this->activeField->staticControl(['value' => 'Override'])->render()
+        );
+    }
+
+    public function testCheckboxTemplates(): void
+    {
+        $this->helperForm->layout = 'horizontal';
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME, [
+            'labelOptions' => ['label' => 'Choose'],
+        ]);
+        $html = $field->checkbox()->render();
+        $this->assertStringContainsString('col-sm-offset-3', $html);
+        $this->assertStringContainsString('class="checkbox"', $html);
+        $this->assertStringContainsString('Choose', $html);
+
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        $html = $field->checkbox([
+            'template' => '<section>{labelTitle}{input}</section>',
+            'label' => 'Custom',
+        ])->render();
+        $this->assertStringContainsString('<section>Custom<input', $html);
+        $this->assertStringContainsString('type="checkbox"', $html);
+    }
+
+    public function testInlineCheckboxList(): void
+    {
+        $html = $this->activeField->inline()->checkboxList(['One'])->render();
+        $this->assertStringContainsString('<label class="checkbox-inline">', $html);
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        $html = $field->inline()->checkboxList(['One'], ['template' => '<section>{input}</section>'])->render();
+        $this->assertStringContainsString('<section><input', $html);
+        $this->assertStringContainsString('type="checkbox"', $html);
+    }
+
+    public function testRadioTemplates(): void
+    {
+        $this->helperForm->layout = 'horizontal';
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME, [
+            'labelOptions' => ['label' => 'Choose'],
+        ]);
+        $html = $field->radio()->render();
+        $this->assertStringContainsString('col-sm-offset-3', $html);
+        $this->assertStringContainsString('class="radio"', $html);
+        $this->assertStringContainsString('Choose', $html);
+
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        $html = $field->radio([
+            'template' => '<section>{labelTitle}{input}</section>',
+            'label' => 'Custom',
+        ])->render();
+        $this->assertStringContainsString('<section>Custom<input', $html);
+        $this->assertStringContainsString('type="radio"', $html);
+    }
+
+    public function testInlineRadioList(): void
+    {
+        $html = $this->activeField->inline()->radioList(['One'])->render();
+        $this->assertStringContainsString('<label class="radio-inline">', $html);
+        $field = $this->helperForm->field($this->helperModel, self::ATTRIBUTE_NAME);
+        $html = $field->inline()->radioList(['One'], ['template' => '<section>{input}</section>'])->render();
+        $this->assertStringContainsString('<section><input', $html);
+        $this->assertStringContainsString('type="radio"', $html);
     }
 }

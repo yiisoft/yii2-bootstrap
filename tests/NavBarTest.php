@@ -6,16 +6,15 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\Group;
 use yii\bootstrap\NavBar;
 
-/**
- * Tests for NavBar widget
- *
- * @group bootstrap
- */
-class NavBarTest extends TestCase
+#[Group('bootstrap')]
+final class NavBarTest extends TestCase
 {
     public function testRender(): void
     {
@@ -36,7 +35,7 @@ class NavBarTest extends TestCase
 <span class="icon-bar"></span></button><a class="navbar-brand" href="/">My Company</a></div><div id="w0-collapse" class="collapse navbar-collapse"></div></div></nav>
 EXPECTED;
 
-        $this->assertEqualsWithoutLE($expected, $out);
+        self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
     }
 
     public function testBrandImage(): void

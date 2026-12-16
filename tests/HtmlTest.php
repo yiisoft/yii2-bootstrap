@@ -6,21 +6,22 @@
  * @license https://www.yiiframework.com/license/
  */
 
+declare(strict_types=1);
+
 namespace yiiunit\extensions\bootstrap;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use yii\base\DynamicModel;
 use yii\bootstrap\Html;
 
-/**
- * @group bootstrap
- */
-class HtmlTest extends TestCase
+#[Group('bootstrap')]
+final class HtmlTest extends TestCase
 {
     /**
-     * Data provider for [[testIcon()]]
-     * @return array test data
+     * @return list<array{string, array<string, mixed>, string}>
      */
-    public function dataProviderIcon()
+    public static function dataProviderIcon(): array
     {
         return [
             [
@@ -40,18 +41,18 @@ class HtmlTest extends TestCase
     }
 
     /**
-     * @dataProvider dataProviderIcon
-     *
-     * @param $name
-     * @param $options
-     * @param $expectedHtml
+     * @param array<string, mixed> $options
      */
-    public function testIcon($name, array $options, $expectedHtml): void
+    #[DataProvider('dataProviderIcon')]
+    public function testIcon(string $name, array $options, string $expectedHtml): void
     {
         $this->assertEquals($expectedHtml, Html::icon($name, $options));
     }
 
-    public function dataProviderStaticControl(): array
+    /**
+     * @return list<array{string, array<string, mixed>, string}>
+     */
+    public static function dataProviderStaticControl(): array
     {
         return [
             [
@@ -75,13 +76,10 @@ class HtmlTest extends TestCase
     }
 
     /**
-     * @dataProvider dataProviderStaticControl
-     *
-     * @param string $value
-     * @param array $options
-     * @param string $expectedHtml
+     * @param array<string, mixed> $options
      */
-    public function testStaticControl($value, array $options, $expectedHtml): void
+    #[DataProvider('dataProviderStaticControl')]
+    public function testStaticControl(string $value, array $options, string $expectedHtml): void
     {
         $this->assertEquals($expectedHtml, Html::staticControl($value, $options));
     }
@@ -99,13 +97,13 @@ class HtmlTest extends TestCase
 <div><div class="radio"><label><input type="radio" name="test" value="value1"> text1</label></div>
 <div class="radio"><label><input type="radio" name="test" value="value2" checked> text2</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::radioList('test', ['value2'], $dataItems));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::radioList('test', ['value2'], $dataItems));
 
         $expected = <<<'EOD'
 <div>0<label>text1 <input type="radio" name="test" value="value1"></label>
 1<label>text2 <input type="radio" name="test" value="value2" checked></label></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::radioList('test', ['value2'], $dataItems, [
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::radioList('test', ['value2'], $dataItems, [
             'item' => function ($index, $label, $name, $checked, $value) {
                 return $index . Html::label($label . ' ' . Html::radio($name, $checked, ['value' => $value]));
             },
@@ -114,12 +112,12 @@ EOD;
         $expected = <<<'EOD'
 <div><div class="radio"><label><input type="radio" name="test" value="value"> label&amp;</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::radioList('test', [], ['value' => 'label&']));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::radioList('test', [], ['value' => 'label&']));
 
         $expected = <<<'EOD'
 <div><div class="radio"><label><input type="radio" name="test" value="value"> label&</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::radioList('test', [], ['value' => 'label&'], ['encode' => false]));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::radioList('test', [], ['value' => 'label&'], ['encode' => false]));
     }
 
     public function testCheckboxList(): void
@@ -135,13 +133,13 @@ EOD;
 <div><div class="checkbox"><label><input type="checkbox" name="test[]" value="value1"> text1</label></div>
 <div class="checkbox"><label><input type="checkbox" name="test[]" value="value2" checked> text2</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', ['value2'], $dataItems));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::checkboxList('test', ['value2'], $dataItems));
 
         $expected = <<<'EOD'
 <div>0<label>text1 <input type="checkbox" name="test[]" value="value1"></label>
 1<label>text2 <input type="checkbox" name="test[]" value="value2" checked></label></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', ['value2'], $dataItems, [
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::checkboxList('test', ['value2'], $dataItems, [
             'item' => function ($index, $label, $name, $checked, $value) {
                 return $index . Html::label($label . ' ' . Html::checkbox($name, $checked, ['value' => $value]));
             },
@@ -150,12 +148,12 @@ EOD;
         $expected = <<<'EOD'
 <div><div class="checkbox"><label><input type="checkbox" name="test[]" value="value" checked> label&amp;</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', 'value', ['value' => 'label&']));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::checkboxList('test', 'value', ['value' => 'label&']));
 
         $expected = <<<'EOD'
 <div><div class="checkbox"><label><input type="checkbox" name="test[]" value="value" checked> label&</label></div></div>
 EOD;
-        $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', 'value', ['value' => 'label&'], ['encode' => false]));
+        self::assertStringEqualsStringIgnoringLineEndings($expected, Html::checkboxList('test', 'value', ['value' => 'label&'], ['encode' => false]));
     }
 
     public function testError(): void
