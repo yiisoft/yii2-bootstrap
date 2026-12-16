@@ -13,6 +13,7 @@ namespace yiiunit\extensions\bootstrap;
 use PHPUnit\Framework\Attributes\Group;
 use yii\base\Action;
 use yii\base\Module;
+use yii\base\InvalidConfigException;
 use yii\bootstrap\Nav;
 use yii\web\Controller;
 
@@ -331,5 +332,33 @@ EXPECTED;
     protected function removeMockedAction(): void
     {
         \Yii::$app->controller = null;
+    }
+
+    public function testMissingLabel(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage("The 'label' option is required.");
+        Nav::widget(['items' => [[]]]);
+    }
+
+    public function testRouteAndQueryParameters(): void
+    {
+        $html = Nav::widget([
+            'route' => 'site/index',
+            'params' => ['page' => '2'],
+            'items' => [
+                '<li>Heading</li>',
+                ['label' => 'Other', 'url' => ['/site/other']],
+                ['label' => 'Menu', 'items' => [
+                    ['label' => 'Hidden', 'visible' => false],
+                    ['label' => 'First', 'url' => ['/site/index', 'page' => 1]],
+                    ['label' => 'Second', 'url' => ['/site/index', 'page' => 2]],
+                ]],
+            ],
+        ]);
+        $this->assertStringContainsString('<li>Heading</li>', $html);
+        $this->assertStringNotContainsString('Hidden', $html);
+        $this->assertSame(1, substr_count($html, 'class="active"'));
+        $this->assertMatchesRegularExpression('~<li class="active"><a [^>]+>Second</a>~', $html);
     }
 }

@@ -36,4 +36,23 @@ final class ButtonDropdownTest extends TestCase
 
         $this->assertStringContainsString("$containerClass btn-group", $out);
     }
+
+    public function testSplitLink(): void
+    {
+        $html = ButtonDropdown::widget([
+            'id' => 'actions',
+            'tagName' => 'a',
+            'label' => 'Save',
+            'split' => true,
+            'options' => ['href' => ['/site/save']],
+        ]);
+        $this->assertStringContainsString('href="/index.php?r=site%2Fsave">Save</a>', $html);
+        $this->assertStringContainsString('<button id="actions"', $html);
+        $this->assertStringContainsString('data-toggle="dropdown"><span class="caret"></span></button>', $html);
+    }
+
+    public function testDefaultLinkTarget(): void
+    {
+        $this->assertStringContainsString('href="#"', ButtonDropdown::widget(['tagName' => 'a']));
+    }
 }

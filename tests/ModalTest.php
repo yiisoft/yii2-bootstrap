@@ -19,13 +19,14 @@ final class ModalTest extends TestCase
     public function testBodyOptions(): void
     {
         $out = Modal::widget([
+            'id' => 'dialog',
             'bodyOptions' => ['class' => 'modal-body test', 'style' => 'text-align:center;']
         ]);
 
 
         $expected = <<<EXPECTED
 
-<div id="w1" class="fade modal" role="dialog" tabindex="-1">
+<div id="dialog" class="fade modal" role="dialog" tabindex="-1">
 <div class="modal-dialog ">
 <div class="modal-content">
 <div class="modal-header">
@@ -42,5 +43,18 @@ final class ModalTest extends TestCase
 EXPECTED;
 
         self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
+    }
+
+    public function testToggleAndFooterWithoutHeader(): void
+    {
+        $html = Modal::widget([
+            'id' => 'details',
+            'toggleButton' => ['label' => 'Open'],
+            'closeButton' => false,
+            'footer' => 'Actions',
+        ]);
+        $this->assertStringContainsString('data-toggle="modal" data-target="#details">Open</button>', $html);
+        $this->assertStringNotContainsString('modal-header', $html);
+        $this->assertStringContainsString("<div class=\"modal-footer\">\nActions\n</div>", $html);
     }
 }

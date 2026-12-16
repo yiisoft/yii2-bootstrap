@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\extensions\bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
+use yii\base\InvalidConfigException;
 use yii\bootstrap\Dropdown;
 
 #[Group('bootstrap')]
@@ -92,5 +93,12 @@ EXPECTED;
 EXPECTED;
 
         self::assertStringEqualsStringIgnoringLineEndings($expected, $out);
+    }
+
+    public function testMissingLabel(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage("The 'label' option is required.");
+        Dropdown::widget(['items' => [[]]]);
     }
 }

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\extensions\bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
+use yii\base\InvalidConfigException;
 use yii\bootstrap\Tabs;
 use yii\helpers\Html;
 
@@ -246,5 +247,35 @@ final class TabsTest extends TestCase
 EXPECTED;
 
         self::assertStringEqualsStringIgnoringLineEndings($expected, $html);
+    }
+
+    public function testMissingLabel(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage("The 'label' option is required.");
+        Tabs::widget(['items' => [[]]]);
+    }
+
+    public function testConflictingDropdownTargets(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage("Either the 'content' or the 'url' option is required, but only one can be set.");
+        Tabs::widget(['items' => [
+            ['label' => 'Menu', 'items' => [['label' => 'Link', 'url' => '/', 'content' => 'Text']]],
+        ]]);
+    }
+
+    public function testActiveDropdownTab(): void
+    {
+        $html = Tabs::widget(['id' => 'tabs', 'items' => [
+            ['label' => 'Menu', 'items' => [
+                '<li class="divider"></li>',
+                ['label' => 'Link', 'content' => 'Text', 'active' => true],
+            ]],
+        ]]);
+        $this->assertStringContainsString('<li class="dropdown active">', $html);
+        $this->assertStringContainsString('<li class="divider"></li>', $html);
+        $this->assertStringContainsString('<li class="active"><a href="#tabs-dd0-tab1"', $html);
+        $this->assertStringContainsString('<div id="tabs-dd0-tab1" class="tab-pane active">Text</div>', $html);
     }
 }

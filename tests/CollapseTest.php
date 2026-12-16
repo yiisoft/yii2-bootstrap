@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use yii\base\DynamicModel;
+use yii\base\InvalidConfigException;
 use yii\bootstrap\Collapse;
 use yii\widgets\ActiveForm;
 
@@ -309,5 +310,19 @@ HTML
         ]);
         $this->assertStringContainsString('<h4 class="panel-title"><a class="collapse-toggle" href="#w5-collapse1" data-toggle="collapse" ', $output);
         $this->assertStringContainsString('<h4 class="panel-title"><a class="collapse-toggle collapsed" href="#w5-collapse2" data-toggle="collapse" ', $output);
+    }
+
+    public function testMissingContent(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('The "content" option is required.');
+        Collapse::widget(['items' => [['label' => 'Title']]]);
+    }
+
+    public function testInvalidContent(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('The "content" option should be a string, array or object.');
+        Collapse::widget(['items' => [['label' => 'Title', 'content' => false]]]);
     }
 }

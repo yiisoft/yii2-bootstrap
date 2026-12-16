@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\extensions\bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
+use yii\base\InvalidConfigException;
 use yii\bootstrap\ActiveForm;
 
 #[Group('bootstrap')]
@@ -33,5 +34,12 @@ final class ActiveFormTest extends TestCase
         $form = ActiveForm::widget();
 
         $this->assertStringNotContainsString('role="form"', $form);
+    }
+
+    public function testInvalidLayout(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('Invalid layout type: unknown');
+        ActiveForm::widget(['layout' => 'unknown']);
     }
 }
