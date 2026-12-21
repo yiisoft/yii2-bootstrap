@@ -31,4 +31,4 @@ updates:
       # Ignore all updates until Dependabot respects version ignores for Asset Packagist.
       - dependency-name: "bower-asset/bootstrap"
       - dependency-name: "phpunit/phpunit"
-        update-types: [ "version-update:semver-major" ]
+        versions: [ ">=13.0.0" ]
